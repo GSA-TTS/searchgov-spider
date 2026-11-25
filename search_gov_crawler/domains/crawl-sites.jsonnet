@@ -1,9 +1,8 @@
 // This file is used to generate json files.  The -m option must be used to generated multiple files.
 
 local csv_domains = import 'config/domains_csv.libsonnet';
-local endpoint_domains = import 'config/domains_endpoint.libsonnet';
 local opensearch_domains = import 'config/domains_opensearch.libsonnet';
-local all_domains = csv_domains + endpoint_domains + opensearch_domains;
+local all_domains = csv_domains + opensearch_domains;
 
 local CrawlSite(domain) = {
   name: domain.name,
