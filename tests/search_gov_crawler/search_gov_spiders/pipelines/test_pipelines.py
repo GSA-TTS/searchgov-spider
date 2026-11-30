@@ -67,15 +67,16 @@ def test_spiders_pipeline_missing_url_in_item(spiders_pipeline, invalid_item):
         spiders_pipeline.process_item(invalid_item)
 
 
-def test_spiders_pipeline_invalid_output_target(spiders_pipeline, sample_item):
-    sample_item["output_target"] = "never-never land"
+@pytest.mark.parametrize("target_value", ["never-never land", "endpoint"])
+def test_spiders_pipeline_invalid_output_target(spiders_pipeline, sample_item, target_value):
+    sample_item["output_target"] = target_value
     with pytest.raises(DropItem, match="Not a valid output_target:"):
         spiders_pipeline.process_item(sample_item)
 
 
 @pytest.mark.parametrize(
     ("output_target", "process_method"),
-    [("csv", "_process_file_item"), ("opensearch", "_process_opensearch_item"), ("endpoint", "_process_api_item")],
+    [("csv", "_process_file_item"), ("opensearch", "_process_opensearch_item")],
 )
 def test_spiders_pipeline_valid_output(spiders_pipeline, mocker, output_target, process_method, sample_item):
     mock_process_item = mocker.patch(

@@ -8,7 +8,6 @@ import os
 from pathlib import Path
 from typing import Self
 
-import requests
 from scrapy.crawler import Crawler
 from scrapy.exceptions import DropItem
 
@@ -29,16 +28,12 @@ def safe_del(item, key: str):
 
 
 class SearchGovSpidersPipeline:
-    """
-    Pipeline that writes items to files for manual upload, or sends batched POST
-    requests (both rotated at ~100KB) to SPIDER_URLS_API if the environment variable is set.
-    """
+    """Pipeline that processes items output from searchgov spiders."""
 
     MAX_URL_BATCH_SIZE_BYTES = 100 * 1024  # 100KB in bytes
     APP_PID = os.getpid()
 
     def __init__(self, *, crawler: Crawler) -> None:
-        self.api_url = os.environ.get("SPIDER_URLS_API")
         self.urls_batch = []
         self.file_number = 1
         self.file_path = None
@@ -54,11 +49,12 @@ class SearchGovSpidersPipeline:
         return cls(crawler=crawler)
 
     def process_item(self, item: SearchGovSpidersItem) -> SearchGovSpidersItem:
-        """Handle each item by writing to file or batching URLs for an API POST."""
+        """Handle each item by routing to the correct method for the specified target."""
+
         url = item.get("url", None)
         output_target = item.get("output_target", None)
 
-        if output_target not in ["endpoint", "opensearch", "csv"]:
+        if output_target not in ("opensearch", "csv"):
             msg = f"Not a valid output_target: {output_target}"
             raise DropItem(msg)
 
@@ -68,11 +64,6 @@ class SearchGovSpidersPipeline:
 
         if output_target == "opensearch":
             self._process_opensearch_item(item)
-        elif output_target == "endpoint":
-            if not self.api_url:
-                msg = "Item 'endpoint' not resolved, env.SPIDER_URLS_API is not set"
-                raise DropItem(msg)
-            self._process_api_item(url)
         else:  # csv
             self._process_file_item(url)
 
@@ -130,12 +121,6 @@ class SearchGovSpidersPipeline:
             self.spider_logger.exception(msg)
             raise DropItem(msg) from exc
 
-    def _process_api_item(self, url: str) -> None:
-        """Batch URLs for API and send POST if size limit is reached."""
-        self.urls_batch.append(url)
-        if self._batch_size() >= self.MAX_URL_BATCH_SIZE_BYTES:
-            self._send_post_request()
-
     def _process_file_item(self, url: str) -> None:
         """Write URL to file and rotate the file if size exceeds the limit."""
 
@@ -168,19 +153,6 @@ class SearchGovSpidersPipeline:
         self.current_file = open(self.file_path, "a", encoding="utf-8")  # noqa: PTH123, SIM115
         self.file_number += 1
 
-    def _send_post_request(self) -> None:
-        """Send a POST request with the batched URLs."""
-        try:
-            response = requests.post(self.api_url, json={"urls": self.urls_batch}, timeout=60)
-            response.raise_for_status()
-            self.spider_logger.info("Successfully posted %s URLs to %s", len(self.urls_batch), {self.api_url})
-        except requests.RequestException:
-            msg = f"Failed to send URLs to {self.api_url}"
-            self.spider_logger.exception(msg)
-            raise DropItem(msg) from None
-        finally:
-            self.urls_batch.clear()
-
     def close_spider(self) -> None:
         """Finalize operations: close files or send remaining batched URLs."""
         try:
@@ -189,9 +161,6 @@ class SearchGovSpidersPipeline:
         except Exception:
             msg = "Failed to upload Opensearch batch"
             self.spider_logger.exception(msg)
-
-        if self.urls_batch:
-            self._send_post_request()
 
         if self.current_file:
             self.current_file.close()
