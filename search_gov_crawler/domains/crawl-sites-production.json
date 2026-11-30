@@ -1247,21 +1247,6 @@
    {
       "allow_paths": null,
       "allow_query_string": false,
-      "allowed_domains": "www.ftc.gov",
-      "allowed_domains_strict": true,
-      "check_sitemap_hours": null,
-      "deny_paths": null,
-      "depth_limit": 8,
-      "handle_javascript": false,
-      "name": "www.ftc.gov (usagov-replacement)",
-      "output_target": "opensearch",
-      "schedule": "48 12 * * TUE",
-      "sitemap_urls": null,
-      "starting_urls": "https://www.ftc.gov/"
-   },
-   {
-      "allow_paths": null,
-      "allow_query_string": false,
       "allowed_domains": "www.tsa.gov",
       "allowed_domains_strict": true,
       "check_sitemap_hours": null,

@@ -1,7 +1,7 @@
 # Production Schedule
  * [Sunday (233)](#sunday-233)
  * [Monday (234)](#monday-234)
- * [Tuesday (232)](#tuesday-232)
+ * [Tuesday (231)](#tuesday-231)
  * [Wednesday (232)](#wednesday-232)
  * [Thursday (232)](#thursday-232)
  * [Friday (238)](#friday-238)
@@ -485,7 +485,7 @@
 |EBCCP Cancer Control (ebccp.cancercontrol.cancer.gov)|23:29|ebccp.cancercontrol.cancer.gov|Y|N|8|||
 
 
-## Tuesday (232)
+## Tuesday (231)
 |Name|Time (UTC)|Allowed Domains|Strict|JS|Depth|Allow Paths|Deny Paths|
 |---|---|---|---|---|---|---|---|
 |Minot Air Force Base (minot)|00:00|www.minot.af.mil|Y|N|8|||
@@ -612,7 +612,6 @@
 |Army PSCC (army_pscc)|12:38|www.pscc.army.mil|Y|N|8|||
 |Air Force Special Operations Command (afsoc)|12:39|www.afsoc.af.mil|Y|N|8|||
 |US Embassy Monrovia (dos_emb_afr_monrovia)|12:42|lr.usembassy.gov|Y|N|8|||
-|www.ftc.gov (usagov-replacement)|12:48|www.ftc.gov|Y|N|8|||
 |Keesler Air Force Base (keesler)|12:55|www.keesler.af.mil|Y|N|8|||
 |tricare_cherrypoint|13:00|cherrypoint.tricare.mil|Y|N|8|||
 |Drug Enforcement Administration|13:00|www.dea.gov|Y|N|8|||

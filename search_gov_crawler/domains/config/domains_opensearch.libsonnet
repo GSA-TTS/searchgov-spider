@@ -589,13 +589,6 @@ local output_target = 'opensearch';
                          output_target=output_target),
   },
   {
-    name: 'www.ftc.gov (usagov-replacement)',
-    config: DomainConfig(allowed_domains='www.ftc.gov',
-                         starting_urls='https://www.ftc.gov/',
-                         schedule='48 12 * * TUE',
-                         output_target=output_target),
-  },
-  {
     name: 'www.tsa.gov (usagov-replacement)',
     config: DomainConfig(allowed_domains='www.tsa.gov',
                          starting_urls='https://www.tsa.gov/',
