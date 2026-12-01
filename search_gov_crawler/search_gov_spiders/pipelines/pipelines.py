@@ -17,28 +17,15 @@ from search_gov_crawler.indexing.transform import convert_html, convert_pdf
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 
 
-def safe_del(item, key: str):
-    """
-    This method prevents any exception errors if item does not have the key or is null.
-    This is just in case, since the item should always have the keys we delete
-    """
-
-    with contextlib.suppress(Exception):
-        del item[key]
-
-
 class SearchGovSpidersPipeline:
     """Pipeline that processes items output from searchgov spiders."""
 
-    MAX_URL_BATCH_SIZE_BYTES = 100 * 1024  # 100KB in bytes
-    APP_PID = os.getpid()
+    MAX_OUTPUT_FILE_SIZE = 100 * 1024  # 100KB in bytes
+    PIPELINE_PID = os.getpid()
 
     def __init__(self, *, crawler: Crawler) -> None:
-        self.urls_batch = []
         self.file_number = 1
-        self.file_path = None
-        self.current_file = None
-        self.file_open = False
+        self.output_path = Path(__file__).parent.parent.parent / "output"
         self._opensearch = None
         self.crawler = crawler
         self.spider_logger = crawler.spider.logger
@@ -47,6 +34,17 @@ class SearchGovSpidersPipeline:
     def from_crawler(cls, crawler: Crawler) -> Self:
         """Supports initialization with Crawler to access spider data."""
         return cls(crawler=crawler)
+
+    @staticmethod
+    def _safe_del(item: SearchGovSpidersItem, *keys: str):
+        """
+        This method prevents any exception errors if item does not have the key or is null.
+        This is just in case, since the item should always have the keys we delete
+        """
+
+        with contextlib.suppress(Exception):
+            for key in keys:
+                del item[key]
 
     def process_item(self, item: SearchGovSpidersItem) -> SearchGovSpidersItem:
         """Handle each item by routing to the correct method for the specified target."""
@@ -67,10 +65,7 @@ class SearchGovSpidersPipeline:
         else:  # csv
             self._process_file_item(url)
 
-        safe_del(item, "output_target")
-        safe_del(item, "response_bytes")
-        safe_del(item, "response_language")
-        safe_del(item, "content_type")
+        self._safe_del(item, "output_target", "response_bytes", "response_language", "content_type")
 
         return item
 
@@ -124,46 +119,29 @@ class SearchGovSpidersPipeline:
     def _process_file_item(self, url: str) -> None:
         """Write URL to file and rotate the file if size exceeds the limit."""
 
-        if not self.file_open:
-            self.file_open = True
-            output_dir = Path(__file__).parent.parent / "output"
-            output_dir.mkdir(parents=True, exist_ok=True)
-            base_filename = f"all-links-p{self.APP_PID}"
-            self.file_path = output_dir / f"{base_filename}.csv"
-            self.current_file = open(self.file_path, "a", encoding="utf-8")  # noqa: PTH123, SIM115
+        self.output_path.mkdir(parents=True, exist_ok=True)
+        output_file = Path(self.output_path / f"all-links-p{self.PIPELINE_PID}-{self.file_number:03}.csv")
+        with output_file.open("a", encoding="utf-8") as f:
+            f.write(f"{url}\n")
+            f.flush()
 
-        self.current_file.write(f"{url}\n")
-        if self._file_size() >= self.MAX_URL_BATCH_SIZE_BYTES:
-            self._rotate_file()
+        if self._file_size(output_file) >= self.MAX_OUTPUT_FILE_SIZE:
+            # increase file_number to rotate output_file
+            self.file_number += 1
 
-    def _batch_size(self) -> int:
-        """Calculate total size of the batched URLs."""
-        return sum(len(url.encode("utf-8")) for url in self.urls_batch)
-
-    def _file_size(self) -> int:
+    @staticmethod
+    def _file_size(output_file: Path) -> int:
         """Get the current file size."""
-        self.current_file.flush()  # Ensure the OS writes buffered data to disk
-        return self.file_path.stat().st_size
-
-    def _rotate_file(self) -> None:
-        """Close the current file, rename it, and open a new one."""
-        self.current_file.close()
-        rotated_file = self.file_path.with_name(f"{self.file_path.stem}-{self.file_number}.csv")
-        os.rename(self.file_path, rotated_file)  # noqa: PTH104
-        self.current_file = open(self.file_path, "a", encoding="utf-8")  # noqa: PTH123, SIM115
-        self.file_number += 1
+        return output_file.stat().st_size
 
     def close_spider(self) -> None:
-        """Finalize operations: close files or send remaining batched URLs."""
+        """Finalize operations: Send remaining batched URLs."""
         try:
             if self._opensearch:
                 self.opensearch.batch_upload()
         except Exception:
             msg = "Failed to upload Opensearch batch"
             self.spider_logger.exception(msg)
-
-        if self.current_file:
-            self.current_file.close()
 
 
 class DeDeuplicatorPipeline:
