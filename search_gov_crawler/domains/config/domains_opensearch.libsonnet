@@ -521,7 +521,8 @@ local output_target = 'opensearch';
     config: DomainConfig(allowed_domains='www.dol.gov',
                          starting_urls='https://www.dol.gov/',
                          schedule='30 06 * * SUN',
-                         output_target=output_target),
+                         output_target=output_target,
+                         deny_paths=['/public-comments/']),
   },
   {
     name: 'Dept of Treasury (usagov-replacement)',
@@ -1092,7 +1093,8 @@ local output_target = 'opensearch';
     config: DomainConfig(allowed_domains='www.navsea.navy.mil',
                          starting_urls='https://www.navsea.navy.mil/',
                          schedule='00 14 * * SAT',
-                         output_target=output_target),
+                         output_target=output_target,
+                         deny_paths=['/STEM-Outreach/Navy-STEM-Careers/']),
   },
   {
     name: 'share.america.gov (usagov-replacement)',
@@ -8760,7 +8762,8 @@ local output_target = 'opensearch';
     config: DomainConfig(allowed_domains='www.sec.gov',
                          starting_urls='https://www.sec.gov/',
                          schedule='17 04 * * SUN',
-                         output_target=output_target),
+                         output_target=output_target,
+                         deny_paths=['/edgar/full-index/']),
   },
   {
     name: 'Department of Education Sites',
@@ -8967,7 +8970,11 @@ local output_target = 'opensearch';
     config: DomainConfig(allowed_domains='coastwatch.noaa.gov',
                          starting_urls='https://coastwatch.noaa.gov/cw/index.html',
                          schedule='30 08 * * MON',
-                         output_target=output_target),
+                         output_target=output_target,
+                         deny_paths=[
+                           'coastwatch.noaa.gov/data/',
+                           'coastwatch.noaa.gov/pub/',
+                         ]),
   },
   {
     name: 'USDA FPAC Business Center',

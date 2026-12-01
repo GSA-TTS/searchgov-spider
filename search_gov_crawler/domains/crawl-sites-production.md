@@ -68,7 +68,7 @@
 |GSA 10x|04:15|10x.gsa.gov|Y|N|8|||
 |Sandia News Releases|04:15|newsreleases.sandia.gov|Y|N|8|||
 |Newborn Screening Codes (newbornscreeningcodes)|04:16|lhncbc.nlm.nih.gov|Y|N|8|||
-|Securities and Exchange Commission|04:17|www.sec.gov|Y|N|8|||
+|Securities and Exchange Commission|04:17|www.sec.gov|Y|N|8||/edgar/full-index/|
 |Million Hearts (millionhearts.hhs.gov)|04:26|millionhearts.hhs.gov|Y|N|8|||
 |U.S. Embassy in Turkmenistan|04:30|tm.usembassy.gov|Y|N|8|||
 |USFK (usfk)|04:44|www.usfk.mil|Y|N|8|||
@@ -96,7 +96,7 @@
 |afcca (afcca)|06:16|afcca.law.af.mil|Y|N|8|||
 |National Eye Institute (www.nei.nih.gov)|06:28|www.nei.nih.gov|Y|N|8||medialibrary.nei.nih.gov/search|
 |US Air Forces in Europe Air Forces Africa (usafe)|06:28|www.usafe.af.mil|Y|N|8|||
-|Dept of Labor (usagov-replacement)|06:30|www.dol.gov|Y|N|8|||
+|Dept of Labor (usagov-replacement)|06:30|www.dol.gov|Y|N|8||/public-comments/|
 |USA.gov Blog|06:30|blog.usa.gov|Y|N|8|||
 |Navy TTGP (navy_ttgp)|06:35|www.ttgp.navy.mil|Y|N|8|||
 |Dept of Treasury (usagov-replacement)|06:45|home.treasury.gov|Y|N|8|||
@@ -331,7 +331,7 @@
 |Section 508|08:15|www.section508.gov|Y|N|8|||
 |National Institute on Alcohol Abuse and Alcoholism (NIAAA) (www.niaaa.nih.gov)|08:18|www.niaaa.nih.gov|Y|N|8|||
 |US Embassy Ethiopia (dos_emb_afr_ethiopia)|08:27|et.usembassy.gov|Y|N|8|||
-|NOAA CoastWatch|08:30|coastwatch.noaa.gov|Y|N|8|||
+|NOAA CoastWatch|08:30|coastwatch.noaa.gov|Y|N|8||coastwatch.noaa.gov/data/,coastwatch.noaa.gov/pub/|
 |VA Research & Development|08:30|www.research.va.gov|Y|N|8|||
 |Social Security Advisory Board|08:30|www.ssab.gov|Y|N|8|||
 |VA Benefits.va.gov|08:30|benefits.va.gov|Y|N|8|||
@@ -1581,7 +1581,7 @@
 |130th Airlift Wing, West Virginia Air National Guard (afpw_130aw)|13:33|www.130aw.ang.af.mil|Y|N|8|||
 |187th Fighter Wing, Alabama ANG (187fw)|13:51|www.187fw.ang.af.mil|Y|N|8|||
 |www.nist.gov (usagov-replacement)|14:00|www.nist.gov|Y|N|8|||
-|www.navsea.navy.mil (usagov-replacement)|14:00|www.navsea.navy.mil|Y|N|8|||
+|www.navsea.navy.mil (usagov-replacement)|14:00|www.navsea.navy.mil|Y|N|8||/STEM-Outreach/Navy-STEM-Careers/|
 |tricare_willfordhall|14:00|wilfordhall.tricare.mil|Y|N|8|||
 |45th Medical Group - Patrick Air Force Base|14:00|patrick.tricare.mil|Y|N|8|||
 |Navy PEO MLB (navy_peomlb)|14:03|www.peomlb.navy.mil|Y|N|8|||
