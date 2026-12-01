@@ -135,7 +135,7 @@ class SearchGovSpidersPipeline:
         return output_file.stat().st_size
 
     def close_spider(self) -> None:
-        """Finalize operations: Send remaining batched URLs."""
+        """Finalize operations: Send contents of last batch to opensearch"""
         try:
             if self._opensearch:
                 self.opensearch.batch_upload()
