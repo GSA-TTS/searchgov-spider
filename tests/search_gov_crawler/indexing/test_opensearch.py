@@ -215,7 +215,7 @@ def test_ensure_valid_query_invalid(opensearch_instance):
         opensearch_instance.ensure_valid_query(query='{"invalid": "query"}')
 
 
-@pytest.mark.parametrize("input_query", ['{"invalid: "dict,', "invalid dict", 10, False])
+@pytest.mark.parametrize("input_query", ['{"invalid: "dict,', '[1, "test search query"]', "invalid dict", 10, False])
 def test_ensure_valid_query_not_a_dict(input_query, opensearch_instance):
     with pytest.raises(TypeError, match=re.escape("Query input is not a valid dictionary!")):
         opensearch_instance.ensure_valid_query(query=input_query)
