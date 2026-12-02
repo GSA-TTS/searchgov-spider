@@ -709,7 +709,7 @@
 |South Atlantic Division (south_atlantic_div)|22:18|www.sad.usace.army.mil|Y|N|8|||
 |Maxwell Air Force Base (afpw_maxwell)|22:24|www.maxwell.af.mil|Y|N|8|||
 |USCIS (usagov-replacement)|22:30|www.uscis.gov|Y|N|8|||
-|history.state.gov (usagov-replacement)|22:30|history.state.gov|Y|N|8|||
+|history.state.gov (usagov-replacement)|22:30|history.state.gov|Y|N|8||history.state.gov/historicaldocuments/|
 |Army 20th CBRNE (army_20cbrne)|22:51|www.20cbrne.army.mil|Y|N|8|||
 |National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK) (www.niddk.nih.gov)|23:05|www.niddk.nih.gov|Y|N|8|||
 |Hanscom Air Force Base (hanscom)|23:05|www.hanscom.af.mil|Y|N|8|||

@@ -777,7 +777,10 @@ local output_target = 'opensearch';
     config: DomainConfig(allowed_domains='history.state.gov',
                          starting_urls='https://history.state.gov/',
                          schedule='30 22 * * TUE',
-                         output_target=output_target),
+                         output_target=output_target,
+                         deny_paths=[
+                           'history.state.gov/historicaldocuments/',
+                         ]),
   },
   {
     name: 'www.fec.gov (usagov-replacement)',
