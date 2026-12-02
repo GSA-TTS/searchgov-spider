@@ -123,7 +123,7 @@ For more advanced usage, see the [Advanced Setup and Use Page](docs/advanced_set
 
 * [DAP Extractor](search_gov_crawler/dap_extractor.py) - Stand-alone job that handles extracting and loading DAP visits data for use in spider crawls.
 
-* [Document Lifecycle Manager](search_gov_crawler/dap_extractor.py) - Stand-alone job that deletes documents from the search index when they are no longer needed.
+* [Document Lifecycle Manager](search_gov_crawler/check_freshness.py) - Stand-alone job that deletes documents from the search index when they are no longer needed.
 
 * [Benchmark](search_gov_crawler/benchmark.py) - Allows for manual testing and benchmarking using similar mechanisms as scheduled runs.
 
