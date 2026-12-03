@@ -110,7 +110,7 @@ def test_invalid_crawl_config_wrong_type(base_crawl_config_args, field, new_valu
 @pytest.mark.parametrize(
     ("field", "new_value", "expected_type"),
     [
-        ("output_target", "index", ["csv", "endpoint", "opensearch"]),
+        ("output_target", "index", ["csv", "opensearch"]),
     ],
 )
 def test_invalid_crawl_config_output_target(base_crawl_config_args, field, new_value, expected_type):

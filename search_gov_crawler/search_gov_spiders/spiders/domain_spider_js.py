@@ -56,11 +56,6 @@ class DomainSpiderJs(CrawlSpider):
     - `start_urls="http://test-3.example.com/"`
     - `output_target="opensearch"`
 
-    - `allow_query_string=true`
-    - `allowed_domains="test-4.example.com"`
-    - `start_urls="http://test-4.example.com/"`
-    - `output_target="endpoint"`
-
     CLI Usage
     - `scrapy crawl domain_spider_js -a output_target=csv`
     - ```scrapy crawl domain_spider_js \
@@ -87,7 +82,7 @@ class DomainSpiderJs(CrawlSpider):
         allowed_domains: StrOrSequence,
         allowed_domains_strict: bool = False,
         start_urls: StrOrSequence,
-        output_target: str,
+        output_target: str = "opensearch",
         allow_paths: OptionalStrOrSequence = None,
         deny_paths: OptionalStrOrSequence = None,
         sitemap_url: str | None = None,
