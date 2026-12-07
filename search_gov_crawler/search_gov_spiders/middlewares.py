@@ -7,17 +7,32 @@ https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 import re
 from collections.abc import Iterator
 from typing import Any, Self
-from urllib.parse import ParseResult, urlparse
+from urllib.parse import ParseResult, urljoin, urlparse
 
 from scrapy import signals
 from scrapy.crawler import Crawler
 from scrapy.downloadermiddlewares.offsite import OffsiteMiddleware
 from scrapy.exceptions import IgnoreRequest
-from scrapy.http import Request, Response
+from scrapy.http import HtmlResponse, Request, Response
 from scrapy.spidermiddlewares.base import BaseSpiderMiddleware
 from scrapy.spiders import Spider
+from scrapy.utils.response import get_base_url
+from w3lib.url import safe_url_string
 
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
+from search_gov_crawler.search_gov_spiders.link_extractors import is_bare_relative_href
+
+
+def _has_repeating_path_segments(path: str) -> bool:
+    """Return whether path segments contain a repeated consecutive sequence."""
+    segments = [segment for segment in path.split("/") if segment]
+
+    for start in range(len(segments)):
+        for width in range(1, (len(segments) - start) // 2 + 1):
+            if segments[start : start + width] == segments[start + width : start + 2 * width]:
+                return True
+
+    return False
 
 
 class SearchgovMiddlewareBase(BaseSpiderMiddleware):
@@ -81,12 +96,26 @@ class SearchGovSpidersSpiderMiddleware(SearchgovMiddlewareBase):
         """
         return
 
-    def process_spider_output(self, response: Response, result: Iterator[Any]):  # noqa: ARG002
+    def process_spider_output(self, response: Response, result: Iterator[Any]):
         """Called with the results returned from the Spider, after it has processed the response.
 
         Must return an iterable of Request, or item objects.
         """
-        yield from result
+        if not isinstance(response, HtmlResponse):
+            yield from result
+            return
+
+        base_url = get_base_url(response)
+        filtered_urls = {
+            urlparse(safe_url_string(urljoin(base_url, href)))._replace(fragment="").geturl()
+            for href in response.xpath("//a/@href | //area/@href").getall()
+            if is_bare_relative_href(href)
+        }
+
+        for output in result:
+            if isinstance(output, Request) and urlparse(output.url)._replace(fragment="").geturl() in filtered_urls:
+                continue
+            yield output
 
     def process_spider_exception(self, response: Response, exception) -> None:
         """Called when a spider or process_spider_input() method
@@ -183,10 +212,10 @@ class SearchGovSpidersDownloaderMiddleware:
     middleware does not modify the passed objects.
     """
 
-    def process_request(self, request: Request) -> None:  # noqa: ARG002
+    def process_request(self, request: Request) -> None:
         """
         Called for each request that goes through the downloader middleware.  Ignore
-        requests that contain query params except if the spider specifically allows it.
+        requests whose paths contain repeating consecutive directory segments.
 
         Must either:
           - return None: continue processing this request
@@ -195,7 +224,9 @@ class SearchGovSpidersDownloaderMiddleware:
           - or raise IgnoreRequest: process_exception() methods of installed
             downloader middleware will be called
         """
-        return
+        if _has_repeating_path_segments(urlparse(request.url).path):
+            msg = f"URL contains repeating path segments: {request.url}"
+            raise IgnoreRequest(msg)
 
     def process_response(self, request: Request, response: Response) -> Response:  # noqa: ARG002
         """
