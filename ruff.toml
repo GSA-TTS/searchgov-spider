@@ -8,6 +8,9 @@ ignore = ["ANN", "BLE001", "COM812", "CPY001", "D100", "D107", "D2", "D4", "EXE0
 [lint.isort]
 known-first-party = ["search_gov_crawler"]
 
+[lint.flake8-unused-arguments]
+ignore-variadic-names = true
+
 [lint.mccabe]
 max-complexity = 11
 

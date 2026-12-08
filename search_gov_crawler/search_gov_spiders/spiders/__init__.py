@@ -8,8 +8,9 @@ from typing import TYPE_CHECKING, TypeVar
 if TYPE_CHECKING:
     from .domain_spider import DomainSpider
     from .domain_spider_js import DomainSpiderJs
+    from .sitemap_spider import SearchgovSitemapSpider
 
-SearchGovDomainSpider = TypeVar("SearchGovDomainSpider", "DomainSpider", "DomainSpiderJs")
+SearchGovDomainSpider = TypeVar("SearchGovDomainSpider", "DomainSpider", "DomainSpiderJs", "SearchgovSitemapSpider")
 
 
 class SpiderStartedBy(StrEnum):
