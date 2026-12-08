@@ -7,7 +7,7 @@ https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 import re
 from collections.abc import Iterator
 from typing import Any, Self
-from urllib.parse import ParseResult, urljoin, urlparse
+from urllib.parse import ParseResult, urlparse
 
 from scrapy import signals
 from scrapy.crawler import Crawler
@@ -93,14 +93,9 @@ class SearchGovSpidersSpiderMiddleware(SearchgovMiddlewareBase):
             yield from result
             return
 
-        base_url = getattr(response, "base_url", None)
-        if base_url is None:
-            base_href = response.xpath("//base/@href").get()
-            base_url = urljoin(response.url, base_href) if base_href else response.url
-
         link_tag_xpath = " | ".join(f"//{tag}/@href" for tag in helpers.LINK_TAGS)
         filtered_urls = {
-            urlparse(safe_url_string(urljoin(base_url, href)))._replace(fragment="").geturl()
+            urlparse(safe_url_string(response.urljoin(href)))._replace(fragment="").geturl()
             for href in response.xpath(link_tag_xpath).getall()
             if helpers.is_bare_relative_href(href)
         }
