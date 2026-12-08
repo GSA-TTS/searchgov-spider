@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from playwright.async_api import Request
 from scrapy.http.response import Response
 
 from search_gov_crawler.dap.datastore import get_avg_daily_visits_by_domain
@@ -244,3 +245,9 @@ def get_domain_visits(spider: SearchGovDomainSpider) -> dict:
 
     spider.logger.info("Retrieved %d DAP daily visit domain records for spider", len(domain_visits))
     return domain_visits
+
+
+def should_abort_playwright_request(request: Request):
+    """Helper function to tell playwright if it should process requests based on resource type"""
+
+    return request.resource_type in FILTER_EXTENSIONS
