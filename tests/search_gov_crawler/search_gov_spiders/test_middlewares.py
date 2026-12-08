@@ -321,6 +321,7 @@ def test_spider_middleware_filters_bare_relative_links(test_crawler):
             b'<a href="blog/post">nested bare</a>'
             b'<a href="/about">root relative</a><a href="about.html?ref=top#section">file</a>'
             b'<a href="https://other.example/path">absolute</a><a href="//cdn.example/path">protocol relative</a>'
+            b'<va-link href="manual">custom tag bare link</va-link>'
         ),
         encoding="utf-8",
     )
@@ -332,6 +333,7 @@ def test_spider_middleware_filters_bare_relative_links(test_crawler):
         response.follow("about.html?ref=top#section"),
         response.follow("https://other.example/path"),
         response.follow("//cdn.example/path"),
+        response.follow("manual"),
     ]
 
     output = list(mw.process_spider_output(response, iter(requests)))

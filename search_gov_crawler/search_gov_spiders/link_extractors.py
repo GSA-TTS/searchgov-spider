@@ -1,21 +1,9 @@
-import re
 from copy import deepcopy
-from urllib.parse import urlparse
 
 from scrapy.linkextractors import LinkExtractor
 from scrapy.selector import Selector
 
-
-def is_bare_relative_href(href: str) -> bool:
-    """Return whether an href is a relative path with no file extension."""
-    href = href.strip()
-    parsed_href = urlparse(href)
-
-    if href.startswith("/") or parsed_href.scheme or parsed_href.netloc:
-        return False
-
-    final_segment = parsed_href.path.rsplit("/", 1)[-1]
-    return re.search(r"\.[^./]+$", final_segment) is None
+from search_gov_crawler.search_gov_spiders.helpers.domain_spider import is_bare_relative_href
 
 
 class SearchGovLinkExtractor(LinkExtractor):
