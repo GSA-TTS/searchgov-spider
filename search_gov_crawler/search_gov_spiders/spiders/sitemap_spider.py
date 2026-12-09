@@ -33,7 +33,7 @@ class SearchgovSitemapSpider(SitemapSpider):
         allowed_domains: StrOrSequence,
         allowed_domains_strict: bool = False,
         allow_paths: OptionalStrOrSequence = None,
-        start_urls: OptionalStrOrSequence = None,
+        start_urls: StrOrSequence,
         output_target: str = "opensearch",
         deny_paths: OptionalStrOrSequence = None,
         sitemap_urls: OptionalStrOrSequence = None,
