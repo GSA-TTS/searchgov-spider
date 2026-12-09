@@ -207,7 +207,11 @@ class SearchGovSpidersDownloaderMiddleware:
 
         for start in range(len(segments)):
             for width in range(1, (len(segments) - start) // 2 + 1):
-                if segments[start : start + width] == segments[start + width : start + 2 * width]:
+                first = segments[start : start + width]
+                second = segments[start + width : start + 2 * width]
+                if first == second and not (
+                    width == 1 and len(first[0]) == 2 and first[0].isdigit()  # noqa: PLR2004
+                ):
                     return True
 
         return False
