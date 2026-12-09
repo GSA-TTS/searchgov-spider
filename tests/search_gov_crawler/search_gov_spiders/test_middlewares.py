@@ -3,6 +3,7 @@ import operator
 import pytest
 from scrapy import Request, Spider
 from scrapy.exceptions import IgnoreRequest
+from scrapy.http import HtmlResponse
 from scrapy.http.response import Response
 from scrapy.utils.reactor import install_reactor
 from scrapy.utils.test import get_crawler
@@ -102,6 +103,28 @@ def test_downloader_middleware_process_response(downloader_middleware):
 def test_downloader_middleware_process_request(downloader_middleware):
     mw, request = downloader_middleware
     assert mw.process_request(request) is None
+
+
+@pytest.mark.parametrize(
+    ("path", "blocked"),
+    [
+        ("/blog/blog/", True),
+        ("/en/en/page", True),
+        ("/a/b/a/b/", True),
+        ("/a/b/a/b/page.html", True),
+        ("/a/b/c/", False),
+        ("/blog/post", False),
+    ],
+)
+def test_downloader_middleware_repeating_path_filter(downloader_middleware, path, blocked):
+    mw, _ = downloader_middleware
+    request = Request(f"https://example.com{path}")
+
+    if blocked:
+        with pytest.raises(IgnoreRequest, match="repeating path segments"):
+            mw.process_request(request)
+    else:
+        assert mw.process_request(request) is None
 
 
 def test_downloader_middleware_process_exception(downloader_middleware):
@@ -282,6 +305,45 @@ def testspider_middleware_process_spider_output(test_crawler):
         list(mw.process_spider_output(response=Response(url="example.com", status=200), result=sample_result))
         == sample_result
     )
+
+
+def test_spider_middleware_filters_bare_relative_links(test_crawler):
+    test_crawler.spider = Spider.from_crawler(
+        crawler=test_crawler,
+        name="test",
+        allowed_domains="example.com",
+    )
+    mw = SearchGovSpidersSpiderMiddleware.from_crawler(test_crawler)
+    response = HtmlResponse(
+        url="https://example.com/section/",
+        body=(
+            b'<a href="about">bare</a><a href="about#section">bare with fragment</a>'
+            b'<a href="blog/post">nested bare</a>'
+            b'<a href="/about">root relative</a><a href="about.html?ref=top#section">file</a>'
+            b'<a href="https://other.example/path">absolute</a><a href="//cdn.example/path">protocol relative</a>'
+            b'<va-link href="manual">custom tag bare link</va-link>'
+        ),
+        encoding="utf-8",
+    )
+    requests = [
+        response.follow("about"),
+        response.follow("about#section"),
+        response.follow("blog/post"),
+        response.follow("/about"),
+        response.follow("about.html?ref=top#section"),
+        response.follow("https://other.example/path"),
+        response.follow("//cdn.example/path"),
+        response.follow("manual"),
+    ]
+
+    output = list(mw.process_spider_output(response, iter(requests)))
+
+    assert [request.url for request in output] == [
+        "https://example.com/about",
+        "https://example.com/section/about.html?ref=top#section",
+        "https://other.example/path",
+        "https://cdn.example/path",
+    ]
 
 
 def test_spider_middleware_spider_exception_start_url(caplog, test_crawler):
