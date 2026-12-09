@@ -21,8 +21,6 @@ from w3lib.url import safe_url_string
 import search_gov_crawler.search_gov_spiders.helpers.domain_spider as helpers
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 
-TWO_DIGIT_FOLDER_LENGTH = 2
-
 
 class SearchgovMiddlewareBase(BaseSpiderMiddleware):
     """Base middleware class that spider middlewares extend"""
@@ -212,7 +210,7 @@ class SearchGovSpidersDownloaderMiddleware:
                 first = segments[start : start + width]
                 second = segments[start + width : start + 2 * width]
                 if first == second and not (
-                    width == 1 and len(first[0]) == TWO_DIGIT_FOLDER_LENGTH and first[0].isdigit()
+                    width == 1 and len(first[0]) == 2 and first[0].isdigit()  # noqa: PLR2004
                 ):
                     return True
 
