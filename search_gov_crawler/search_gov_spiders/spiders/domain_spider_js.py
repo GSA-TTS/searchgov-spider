@@ -4,6 +4,7 @@ from scrapy.crawler import Crawler
 from scrapy.exceptions import ScrapyDeprecationWarning
 from scrapy.http.request import Request
 from scrapy.http.response import Response
+from scrapy.linkextractors import LinkExtractor
 from scrapy.settings import BaseSettings
 from scrapy.spiders.crawl import CrawlSpider, Rule
 
@@ -15,7 +16,6 @@ from search_gov_crawler.search_gov_spiders.helpers.common import (
     split_optional_str_or_sequence,
 )
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
-from search_gov_crawler.search_gov_spiders.link_extractors import SearchGovLinkExtractor
 from search_gov_crawler.search_gov_spiders.spiders import SpiderStartedBy
 
 warnings.filterwarnings("ignore", category=ScrapyDeprecationWarning, module="scrapy_redis")
@@ -100,7 +100,7 @@ class DomainSpiderJs(CrawlSpider):
         if not sitemap_url:
             self.rules = (
                 Rule(
-                    link_extractor=SearchGovLinkExtractor(
+                    link_extractor=LinkExtractor(
                         allow=split_optional_str_or_sequence(input_argument=allow_paths),
                         deny=(
                             *helpers.LINK_DENY_REGEX_STR,

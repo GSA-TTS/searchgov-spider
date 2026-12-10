@@ -3,7 +3,6 @@ import json
 import re
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
 
 from scrapy.http.response import Response
 
@@ -73,19 +72,7 @@ ALLOWED_CONTENT_TYPE_OUTPUT_MAP = {
 }
 
 LINK_DENY_REGEX_STR: set[str] = set()  # place global deny regex strings here
-
 LINK_TAGS = ("a", "area", "va-link")  # specified to account for custom link tags
-
-
-def is_bare_relative_href(href: str) -> bool:
-    """Return whether an href is a relative path with no file extension."""
-    href = href.strip()
-    parsed_href = urlparse(href)
-
-    if href.startswith("/") or parsed_href.scheme or parsed_href.netloc:
-        return False
-
-    return not Path(parsed_href.path).suffix
 
 
 def set_link_extractor_deny(deny_paths: str | None) -> set[str]:
