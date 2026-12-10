@@ -13,12 +13,10 @@ from scrapy import signals
 from scrapy.crawler import Crawler
 from scrapy.downloadermiddlewares.offsite import OffsiteMiddleware
 from scrapy.exceptions import IgnoreRequest
-from scrapy.http import HtmlResponse, Request, Response
+from scrapy.http import Request, Response
 from scrapy.spidermiddlewares.base import BaseSpiderMiddleware
 from scrapy.spiders import Spider
-from w3lib.url import safe_url_string
 
-import search_gov_crawler.search_gov_spiders.helpers.domain_spider as helpers
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 
 
@@ -83,27 +81,12 @@ class SearchGovSpidersSpiderMiddleware(SearchgovMiddlewareBase):
         """
         return
 
-    def process_spider_output(self, response: Response, result: Iterator[Any]):
-        """Filter bare relative links followed directly by spider callbacks.
+    def process_spider_output(self, response: Response, result: Iterator[Any]):  # noqa: ARG002
+        """Called with the results returned from the Spider, after it has processed the response.
 
-        CrawlSpider rules use the custom LinkExtractor; this also handles callback-generated
-        requests such as ``response.follow`` that bypass LinkExtractor.
+        Must return an iterable of Request, or item objects.
         """
-        if not isinstance(response, HtmlResponse):
-            yield from result
-            return
-
-        link_tag_xpath = " | ".join(f"//{tag}/@href" for tag in helpers.LINK_TAGS)
-        filtered_urls = {
-            urlparse(safe_url_string(response.urljoin(href)))._replace(fragment="").geturl()
-            for href in response.xpath(link_tag_xpath).getall()
-            if helpers.is_bare_relative_href(href)
-        }
-
-        for output in result:
-            if isinstance(output, Request) and urlparse(output.url)._replace(fragment="").geturl() in filtered_urls:
-                continue
-            yield output
+        yield from result
 
     def process_spider_exception(self, response: Response, exception) -> None:
         """Called when a spider or process_spider_input() method
