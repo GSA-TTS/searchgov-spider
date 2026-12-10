@@ -235,3 +235,10 @@ def test_get_domain_visits(mocker, allowed_domains, expected_domain_visits):
     ]
 
     assert ds_helpers.get_domain_visits(spider) == expected_domain_visits
+
+
+@pytest.mark.parametrize(("resource_type", "should_abort"), [("7z", True), ("html", False)])
+def test_should_abort_playwright_request(mocker, resource_type, should_abort):
+    mock_request = mocker.Mock()
+    mock_request.resource_type = resource_type
+    assert ds_helpers.should_abort_playwright_request(mock_request) is should_abort
