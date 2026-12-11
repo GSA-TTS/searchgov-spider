@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from scrapy.crawler import CrawlerProcess
+from scrapy.settings import Settings
 
 import search_gov_crawler.search_gov_spiders.helpers.domain_spider as helpers
 from search_gov_crawler.search_gov_spiders.job_state.scheduler import disable_redis_job_state
@@ -14,38 +15,39 @@ from search_gov_crawler.search_gov_spiders.spiders.domain_spider_js import (
 )
 
 
-@pytest.fixture(name="mock_scrapy_settings")
-def fixture_mock_scrapy_settings(domain_spider_settings):
-    domain_spider_settings.set("SPIDER_MODULES", ["search_gov_crawler.search_gov_spiders.spiders"])
-    spider_mw_replacement = {}
-    for cls_name, priority in dict(domain_spider_settings.get("SPIDER_MIDDLEWARES")).items():
-        if str(cls_name).startswith("search_gov_spiders."):
-            spider_mw_replacement[f"search_gov_crawler.{cls_name}"] = priority
+@pytest.fixture
+def mock_scrapy_settings():
+    def _create_mock_settings(spider_settings: Settings):
+        spider_settings.set("SPIDER_MODULES", ["search_gov_crawler.search_gov_spiders.spiders"])
+        spider_mw_replacement = {}
+        for cls_name, priority in dict(spider_settings.get("SPIDER_MIDDLEWARES")).items():
+            if str(cls_name).startswith("search_gov_spiders."):
+                spider_mw_replacement[f"search_gov_crawler.{cls_name}"] = priority
 
-    domain_spider_settings.set("SPIDER_MIDDLEWARES", spider_mw_replacement)
+        spider_settings.set("SPIDER_MIDDLEWARES", spider_mw_replacement)
 
-    domain_spider_settings.set(
-        "DOWNLOADER_MIDDLEWARES",
-        {
-            f"search_gov_crawler.{k}": v
-            for k, v in dict(domain_spider_settings.get("DOWNLOADER_MIDDLEWARES").attributes).items()
-        },
-    )
-    domain_spider_settings.set("EXTENSIONS", {})
-    domain_spider_settings.set("JOBDIR", None)
-    domain_spider_settings.set("HTTPCACHE_ENABLED", True)  # noqa: FBT003
-    domain_spider_settings.set("HTTPCACHE_DBM_MODULE", "dbm.dumb")
-    domain_spider_settings.set("HTTPCACHE_DIR", Path(__file__).parent.joinpath("scrapy_httpcache"))
-    domain_spider_settings.set("HTTPCACHE_STORAGE", "scrapy.extensions.httpcache.DbmCacheStorage")
-    domain_spider_settings.set("DEPTH_LIMIT", 0)
+        spider_settings.set(
+            "DOWNLOADER_MIDDLEWARES",
+            {
+                f"search_gov_crawler.{k}": v
+                for k, v in dict(spider_settings.get("DOWNLOADER_MIDDLEWARES").attributes).items()
+            },
+        )
+        spider_settings.set("EXTENSIONS", {})
+        spider_settings.set("JOBDIR", None)
+        spider_settings.set("HTTPCACHE_ENABLED", True)  # noqa: FBT003
+        spider_settings.set("HTTPCACHE_DBM_MODULE", "dbm.dumb")
+        spider_settings.set("HTTPCACHE_DIR", Path(__file__).parent.joinpath("scrapy_httpcache"))
+        spider_settings.set("HTTPCACHE_STORAGE", "scrapy.extensions.httpcache.DbmCacheStorage")
+        spider_settings.set("DEPTH_LIMIT", 0)
 
-    # Ensures cache does not change, set to False if you need to update or replace cache files
-    domain_spider_settings.set("HTTPCACHE_IGNORE_MISSING", True)  # noqa: FBT003
+        # Ensures cache does not change, set to False if you need to update or replace cache files
+        spider_settings.set("HTTPCACHE_IGNORE_MISSING", True)  # noqa: FBT003
 
-    # Disable scrapy-redis
-    domain_spider_settings = disable_redis_job_state(domain_spider_settings)
+        # Disable scrapy-redis and return
+        return disable_redis_job_state(spider_settings)
 
-    yield domain_spider_settings
+    yield _create_mock_settings
 
     try:
         del sys.modules["twisted.internet.reactor"]
@@ -57,6 +59,7 @@ def fixture_mock_scrapy_settings(domain_spider_settings):
 FULL_CRAWL_TEST_CASES = [
     (
         DomainSpider,
+        "domain_spider_settings",
         False,
         {
             "allow_query_string": False,
@@ -71,6 +74,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
+        "domain_spider_settings",
         False,
         {
             "allow_query_string": False,
@@ -85,6 +89,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
+        "domain_spider_settings",
         False,
         {
             "allow_query_string": False,
@@ -100,6 +105,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpiderJs,
+        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -114,6 +120,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpiderJs,
+        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -129,6 +136,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
+        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -144,6 +152,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
+        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -160,14 +169,20 @@ FULL_CRAWL_TEST_CASES = [
 ]
 
 
-@pytest.mark.parametrize(("spider", "use_dedup", "crawl_kwargs", "expected_results"), FULL_CRAWL_TEST_CASES)
-def test_full_crawl(mock_scrapy_settings, monkeypatch, spider, use_dedup, crawl_kwargs, expected_results):
+@pytest.mark.parametrize(
+    ("spider", "settings_fixture", "use_dedup", "crawl_kwargs", "expected_results"), FULL_CRAWL_TEST_CASES
+)
+def test_full_crawl(
+    request, monkeypatch, mock_scrapy_settings, spider, settings_fixture, use_dedup, crawl_kwargs, expected_results
+):
+    spider_settings = mock_scrapy_settings(spider_settings=request.getfixturevalue(settings_fixture))
     # only use dedup pipeline for js test, otherwise dupes are not cleared between runs
-    mock_scrapy_settings.set(
+
+    spider_settings.set(
         "ITEM_PIPELINES",
         {
             f"search_gov_crawler.{k}": v
-            for k, v in dict(mock_scrapy_settings.get("ITEM_PIPELINES")).items()
+            for k, v in dict(spider_settings.get("ITEM_PIPELINES")).items()
             if (k == "search_gov_spiders.pipelines.pipelines.SearchGovSpidersPipeline" or use_dedup)
         },
     )
@@ -194,9 +209,9 @@ def test_full_crawl(mock_scrapy_settings, monkeypatch, spider, use_dedup, crawl_
             f"search_gov_crawler.search_gov_spiders.spiders.{spider.name}.BaseSettings.setmodule",
             lambda *_args, **_kwargs: None,
         )
-        mock_scrapy_settings.set("FEEDS", {output_file.name: {"format": "json"}})
+        spider_settings.set("FEEDS", {output_file.name: {"format": "json"}})
 
-        process = CrawlerProcess(mock_scrapy_settings, install_root_handler=False)
+        process = CrawlerProcess(spider_settings, install_root_handler=False)
         process.crawl(spider, **crawl_kwargs)
         process.start()
 
