@@ -1,14 +1,10 @@
-from collections.abc import Iterable
-from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlunparse
 
 from scrapy import Request
 from scrapy.crawler import Crawler
 from scrapy.http import Response
-from scrapy.linkextractors import LinkExtractor
 from scrapy.settings import BaseSettings
 from scrapy.spiders import SitemapSpider
-from scrapy.utils.url import url_has_any_extension
 
 import search_gov_crawler.search_gov_spiders.helpers.domain_spider as helpers
 from search_gov_crawler.config.settings import SearchgovSettings
@@ -29,40 +25,20 @@ class SearchgovSitemapSpider(SitemapSpider):
     def __init__(
         self,
         *args,
-        allow_query_string: bool = False,
         allowed_domains: StrOrSequence,
-        allowed_domains_strict: bool = False,
-        allow_paths: OptionalStrOrSequence = None,
-        start_urls: StrOrSequence,
         output_target: str = "opensearch",
-        deny_paths: OptionalStrOrSequence = None,
+        handle_javascript: bool = False,
         sitemap_urls: OptionalStrOrSequence = None,
         started_by: str = SpiderStartedBy.MANUAL.value,
-        handle_javascript: bool = False,
         **kwargs,
     ):
-        # set sitemap_follow and sitemap_rules before calling super().__init__
-        super().__init__(*args, **kwargs)
 
-        self.link_extrator = LinkExtractor(
-            allow=split_optional_str_or_sequence(input_argument=allow_paths),
-            deny=(
-                *helpers.LINK_DENY_REGEX_STR,
-                *split_optional_str_or_sequence(input_argument=deny_paths),
-            ),
-            deny_extensions=helpers.FILTER_EXTENSIONS,
-        )
-        self.allow_query_string = helpers.force_bool(allow_query_string)
+        super().__init__(*args, **kwargs)
         self.allowed_domains = list(split_optional_str_or_sequence(allowed_domains))
-        self.allowed_domains_strict = helpers.force_bool(allowed_domains_strict)
         self.output_target = output_target
-        self.sitemap_urls = self.generate_sitemap_urls(sitemap_urls, start_urls)
+        self.sitemap_urls = self.generate_sitemap_urls(sitemap_urls, allowed_domains)
         self.handle_javascript = helpers.force_bool(handle_javascript)
         self.started_by = started_by
-
-        # store input args as private attributes for use in logging
-        self._allow_paths = allow_paths
-        self._deny_paths = deny_paths
 
         # gather domain visits for domain and subdomains
         self.domain_visits = helpers.get_domain_visits(self)
@@ -75,39 +51,19 @@ class SearchgovSitemapSpider(SitemapSpider):
         )
         self.searchgov_settings = SearchgovSettings()
 
-    def generate_sitemap_urls(self, sitemap_urls: OptionalStrOrSequence, start_urls: OptionalStrOrSequence) -> tuple:
+    def generate_sitemap_urls(self, sitemap_urls: OptionalStrOrSequence, allowed_domains: StrOrSequence) -> tuple:
         """Combine input sitemap urls with other common locations"""
         sitemaps = set()
+
+        # add sitemap urls verbatim
         sitemaps.update(split_optional_str_or_sequence(sitemap_urls))
 
-        for start_url in split_optional_str_or_sequence(start_urls):
-            parsed_start_url = urlparse(start_url)
-            sitemaps.add(urljoin(f"{parsed_start_url.scheme}://{parsed_start_url.netloc}", "robots.txt"))
-            sitemaps.update(urljoin(start_url, sitemap_location) for sitemap_location in SITEMAP_LOCATIONS)
+        for allowed_domain in split_optional_str_or_sequence(allowed_domains):
+            homepage_url = urlunparse(urlparse(f"//{allowed_domain}")._replace(scheme="https"))
+            sitemaps.add(urljoin(homepage_url, "robots.txt"))
+            sitemaps.update(urljoin(homepage_url, sitemap_location) for sitemap_location in SITEMAP_LOCATIONS)
 
         return tuple(sitemaps)
-
-    def sitemap_filter(self, entries: Iterable[dict[str, Any]]) -> Iterable[dict[str, Any]]:
-        """
-        Apply filtering rules on entries gathered from sitemaps.  Use the link extractor to
-        more closely mimic scrapy behavior even though we are not extracting links.
-        """
-
-        for entry in entries:
-            loc = entry["loc"]
-
-            if self.link_extrator.allow_res and not any(r.search(loc) for r in self.link_extrator.allow_res):
-                continue
-
-            if self.link_extrator.deny_res and any(r.search(loc) for r in self.link_extrator.deny_res):
-                continue
-
-            if self.link_extrator.deny_extensions and url_has_any_extension(
-                urlparse(loc), self.link_extrator.deny_extensions
-            ):
-                continue
-
-            yield entry
 
     def parse(self, response: Response, /, *args, **kwargs):
         """Convert URLs retrieved from sitemaps into items and pass to pipeline"""

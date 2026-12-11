@@ -10,7 +10,7 @@ from search_gov_crawler.search_gov_spiders.spiders.sitemap_spider import Searchg
 
 @pytest.fixture
 def required_sitemap_spider_kwargs():
-    return {"allowed_domains": "www.example.gov", "start_urls": "https://www.example.gov"}
+    return {"allowed_domains": "www.example.gov"}
 
 
 @pytest.fixture
@@ -39,67 +39,13 @@ def base_sitemap_spider(create_sitemap_spider):
     [
         ({}, 1),
         ({"sitemap_urls": ["https://www.example.gov/sitemap.xml", "https://www.example.gov/custom-sitemap.xml"]}, 2),
-        ({"start_urls": "https://www.example.gov,https://www.example-two.gov"}, len(SITEMAP_LOCATIONS) + 2),
+        ({"allowed_domains": "www.example.gov,www.example-two.gov"}, len(SITEMAP_LOCATIONS) + 2),
     ],
-    ids=["no input, expect robots.txt", "one new, one duplicate", "multiple start urls, double urls"],
+    ids=["no input, expect robots.txt", "one new, one duplicate", "multiple allowed domains, double urls"],
 )
 def test_sitemap_spider_sitemap_urls(create_sitemap_spider, spider_kwargs, additional_sitemaps):
     sitemap_spider = create_sitemap_spider(spider_kwargs)
     assert len(sitemap_spider.sitemap_urls) == len(SITEMAP_LOCATIONS) + additional_sitemaps
-
-
-def test_sitemap_spider_sitemap_filter_no_args(base_sitemap_spider):
-    entries = [
-        {"loc": url}
-        for url in [
-            "https://www.example.gov/1",
-            "https://www.example.gov/2",
-            "https://www.example.gov/3",
-            "https://www.example.gov/4.7z",
-        ]
-    ]
-    assert list(base_sitemap_spider.sitemap_filter(entries=entries)) == entries[:3]
-
-
-@pytest.fixture
-def sitemap_spider_args_allow_paths():
-    return {"allow_paths": "/allowed/"}
-
-
-@pytest.fixture
-def sitemap_spider_args_deny_paths():
-    return {"deny_paths": "/deny-1/,/deny-2/"}
-
-
-@pytest.fixture
-def sitemap_spider_args_allow_paths_deny_paths():
-    return {"allow_paths": "/allowed/", "deny_paths": "/deny-1/,/deny-2/"}
-
-
-@pytest.mark.parametrize(
-    ("fixture_name", "expected_urls"),
-    [
-        ("sitemap_spider_args_allow_paths", 3),
-        ("sitemap_spider_args_deny_paths", 3),
-        ("sitemap_spider_args_allow_paths_deny_paths", 2),
-    ],
-)
-def test_sitemap_spider_sitemap_filter_args(request, create_sitemap_spider, fixture_name, expected_urls):
-    spider_kwargs = request.getfixturevalue(fixture_name)
-    sitemap_spider = create_sitemap_spider(spider_kwargs)
-    entries = [
-        {"loc": url}
-        for url in [
-            "https://www.example.gov/allowed/page",
-            "https://www.example.gov/allowed/another/page",
-            "https://www.example.gov/allowed/deny-1/page",
-            "https://www.example.gov/deny-2/page",
-            "https://www.example.gov",
-        ]
-    ]
-
-    filtered_urls = list(sitemap_spider.sitemap_filter(entries=entries))
-    assert len(filtered_urls) == expected_urls
 
 
 def test_sitemap_spider_parse(mocker, base_sitemap_spider):
@@ -201,7 +147,6 @@ PROJECT_SETTINGS_TEST_CASES = [
     ("DOWNLOAD_DELAY", 1),
     ("ROBOTSTXT_OBEY", True),
     ("SCHEDULER_PRIORITY_QUEUE", "scrapy.pqueues.DownloaderAwarePriorityQueue"),
-    ("CLOSESPIDER_TIMEOUT_NO_ITEM", 86400),
     ("DUPEFILTER_CLASS", "search_gov_spiders.job_state.dupefilter.SearchGovSpiderRedisDupeFilter"),
     ("SCHEDULER", "search_gov_spiders.job_state.scheduler.SearchGovSpiderRedisScheduler"),
     ("SCHEDULER_PERSIST", True),
@@ -218,17 +163,13 @@ PROJECT_SETTINGS_TEST_CASES = [
     ),
     (
         "DOWNLOADER_MIDDLEWARES",
-        {
-            "search_gov_spiders.middlewares.SearchGovSpidersOffsiteMiddleware": 100,
-            "search_gov_spiders.middlewares.SearchGovSpidersDownloaderMiddleware": 543,
-        },
+        {"search_gov_spiders.middlewares.SearchGovSpidersDownloaderMiddleware": 543},
     ),
     (
         "EXTENSIONS",
         {
             "search_gov_spiders.extensions.json_logging.JsonLogging": -1,
             "search_gov_spiders.extensions.scheduler_queue.RedisSchedulerQueue": 500,
-            "spidermon.contrib.scrapy.extensions.Spidermon": 600,
         },
     ),
     (

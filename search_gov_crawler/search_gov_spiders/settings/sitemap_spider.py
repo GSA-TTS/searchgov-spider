@@ -15,9 +15,6 @@ DOWNLOAD_DELAY = 1
 # settings for broad crawling
 SCHEDULER_PRIORITY_QUEUE = "scrapy.pqueues.DownloaderAwarePriorityQueue"
 
-# Close spider if no URLs found in period
-CLOSESPIDER_TIMEOUT_NO_ITEM = 60 * 60 * 24  # 24 hours in seconds
-
 # Enable requests scheduler and dupefilter in redis using scrapy-redis
 # See https://github.com/rmax/scrapy-redis/wiki/Usage
 REDIS_HOST, REDIS_PORT, REDIS_DB, REDIS_PARAMS = get_redis_connection_args_for_settings()
@@ -41,7 +38,6 @@ SPIDER_MIDDLEWARES = {
 # Enable or disable downloader middlewares
 # See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
 DOWNLOADER_MIDDLEWARES = {
-    "search_gov_spiders.middlewares.SearchGovSpidersOffsiteMiddleware": 100,
     "search_gov_spiders.middlewares.SearchGovSpidersDownloaderMiddleware": 543,
 }
 
@@ -50,7 +46,6 @@ DOWNLOADER_MIDDLEWARES = {
 EXTENSIONS = {
     "search_gov_spiders.extensions.json_logging.JsonLogging": -1,
     "search_gov_spiders.extensions.scheduler_queue.RedisSchedulerQueue": 500,
-    "spidermon.contrib.scrapy.extensions.Spidermon": 600,
 }
 
 # Configure item pipelines
