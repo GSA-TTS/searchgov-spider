@@ -74,10 +74,6 @@ SPIDERMON_SPIDER_CLOSE_MONITORS = ("search_gov_spiders.monitors.SpiderCloseMonit
 SPIDERMON_UNWANTED_HTTP_CODES_MAX_COUNT = 50
 SPIDERMON_UNWANTED_HTTP_CODES = [400, 407, 429, 500, 502, 503, 504, 523, 540, 541]
 
-SPIDER_URLS_API = os.environ.get("SPIDER_URLS_API", "https://local.search.usa.gov/urls")
-url_portion = SPIDER_URLS_API.split("https://")[1].split(".")[0]
-env_name = "prod" if url_portion == "search" else url_portion
-
 SPIDERMON_BODY_HTML_TEMPLATE = Path(__file__).parent / "actions" / "results.jinja"
 SPIDERMON_REPORT_CONTEXT = {"report_title": "Spidermon File Report"}
 SPIDERMON_REPORT_FILENAME = f"{spider_start.isoformat()}_spidermon_file_report.html"
@@ -86,6 +82,6 @@ SPIDERMON_REPORT_TEMPLATE = "results.jinja"
 SPIDERMON_AWS_ACCESS_KEY_ID = os.environ.get("SEARCH_AWS_ACCESS_KEY_ID", "none")
 SPIDERMON_AWS_SECRET_ACCESS_KEY = os.environ.get("SEARCH_AWS_SECRET_ACCESS_KEY", "none")
 SPIDERMON_AWS_REGION_NAME = "us-east-1"
-SPIDERMON_EMAIL_SUBJECT = f"{env_name} Spidermon Report".capitalize()
+SPIDERMON_EMAIL_SUBJECT = "Spidermon Report".capitalize()
 SPIDERMON_EMAIL_SENDER = "search@support.digitalgov.gov"
 SPIDERMON_EMAIL_TO = "tts-search-devs@gsa.gov"

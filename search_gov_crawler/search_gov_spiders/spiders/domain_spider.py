@@ -45,22 +45,12 @@ class DomainSpider(CrawlSpider):
     - `start_urls="http://test-3.example.com/"`
     - `output_target="opensearch"`
 
-    - `allow_query_string=true`
-    - `allowed_domains="test-4.example.com"`
-    - `start_urls="http://test-4.example.com/"`
-    - `output_target="endpoint"`
-    - `deny_paths="/tricky/path/,/another/tricky/path/"`
-
     CLI Usage
     - ```scrapy crawl domain_spider```
     - ```scrapy crawl domain_spider \
              -a allowed_domains=test-1.example.com,test-2.example.com \
              -a start_urls=http://test-1.example.com/,https://test-2.example.com/ \
              -a output_target=csv```
-    - ```scrapy crawl domain_spider \
-             -a allowed_domains=test-3.example.com \
-             -a start_urls=http://test-3.example.com/ \
-             -a output_target=endpoint```
     - ```scrapy crawl domain_spider \
              -a allow_query_string=true \
              -a allowed_domains=test-4.example.com \
@@ -78,7 +68,7 @@ class DomainSpider(CrawlSpider):
         allowed_domains: StrOrSequence,
         allowed_domains_strict: bool = False,
         start_urls: StrOrSequence,
-        output_target: str,
+        output_target: str = "opensearch",
         allow_paths: OptionalStrOrSequence = None,
         deny_paths: OptionalStrOrSequence = None,
         sitemap_url: str | None = None,
