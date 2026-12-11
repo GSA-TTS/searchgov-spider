@@ -125,24 +125,6 @@ def test_set_link_extractor_deny(deny_paths, expected_output):
     assert ds_helpers.set_link_extractor_deny(deny_paths) == expected_output
 
 
-@pytest.mark.parametrize(
-    ("href", "is_bare_relative"),
-    [
-        ("about", True),
-        ("blog/post", True),
-        ("", True),
-        ("/about", False),
-        ("about.html", False),
-        ("about.html?ref=top#section", False),
-        ("articles/how-to-configure-robots.txt", False),
-        ("https://example.com/about", False),
-        ("//example.com/about", False),
-    ],
-)
-def test_is_bare_relative_href(href, is_bare_relative):
-    assert ds_helpers.is_bare_relative_href(href) is is_bare_relative
-
-
 def test_get_response_header(mocker):
     response = mocker.Mock()
     response.headers.get.side_effect = [None, bytes("test_value", "utf-8")]

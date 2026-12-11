@@ -1,6 +1,10 @@
 import pytest
 
-from search_gov_crawler.scheduling.redis import get_redis_connection_args, init_redis_client
+from search_gov_crawler.scheduling.redis import (
+    get_redis_connection_args,
+    get_redis_connection_args_for_settings,
+    init_redis_client,
+)
 
 
 @pytest.fixture
@@ -56,13 +60,13 @@ def test_get_redis_connection_db_arg():
 
 
 @pytest.mark.usefixtures("clear_redis_env_vars")
-def get_redis_connection_args_for_settings():
-    assert get_redis_connection_args_for_settings() == ("localhost", 6379, 100, {})
+def test_get_redis_connection_args_for_settings():
+    assert get_redis_connection_args_for_settings() == ("localhost", 6379, 1, {})
 
 
 @pytest.mark.usefixtures("set_redis_env_vars_ssl")
-def get_redis_connection_args_for_settings_ssl():
-    assert get_redis_connection_args_for_settings() == ("localhost", 6379, 100, {"ssl": True})
+def test_get_redis_connection_args_for_settings_ssl():
+    assert get_redis_connection_args_for_settings() == ("test-host", 1234, 1, {"ssl": True})
 
 
 @pytest.mark.usefixtures("set_redis_env_vars")

@@ -106,11 +106,11 @@ FULL_CRAWL_TEST_CASES = [
             "allowed_domains": "quotes.toscrape.com",
             "allowed_domains_strict": False,
             "start_urls": "https://quotes.toscrape.com/js/",
-            "output_target": "endpoint",
+            "output_target": "csv",
             "depth_limit": 20,
             "deny_paths": None,
         },
-        0,
+        388,
     ),
     (
         DomainSpiderJs,
@@ -120,12 +120,12 @@ FULL_CRAWL_TEST_CASES = [
             "allowed_domains": "quotes.toscrape.com",
             "allowed_domains_strict": False,
             "start_urls": "https://quotes.toscrape.com/js/",
-            "output_target": "endpoint",
+            "output_target": "csv",
             "depth_limit": 20,
             "deny_paths": None,
             "allow_paths": ["quotes.toscrape.com/js/"],
         },
-        0,
+        10,
     ),
     (
         DomainSpider,
@@ -179,16 +179,12 @@ def test_full_crawl(mock_scrapy_settings, monkeypatch, spider, use_dedup, crawl_
         temp_dir.joinpath("output").mkdir(exist_ok=True)
 
         def mock_init(pipeline_cls, *_args, temp_dir=temp_dir, **_kwargs):
-            pipeline_cls.api_url = None
             pipeline_cls.file_number = 1
-            pipeline_cls.parent_file_path = temp_dir
-            pipeline_cls.base_file_name = temp_dir / "output" / "all-links-p1234.csv"
-            pipeline_cls.file_path = pipeline_cls.base_file_name
-            pipeline_cls.current_file = open(pipeline_cls.file_path, "w", encoding="utf-8")  # noqa: PTH123, SIM115
-            pipeline_cls.file_open = True
-            pipeline_cls._es = None
-            pipeline_cls.urls_batch = []
+            pipeline_cls.output_path = temp_dir / "output"
 
+        monkeypatch.setattr(
+            "search_gov_crawler.search_gov_spiders.pipelines.pipelines.SearchGovSpidersPipeline.PIPELINE_PID", 1234
+        )
         monkeypatch.setattr(
             "search_gov_crawler.search_gov_spiders.pipelines.pipelines.SearchGovSpidersPipeline.__init__",
             mock_init,
