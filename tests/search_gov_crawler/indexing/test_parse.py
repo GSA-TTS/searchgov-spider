@@ -40,6 +40,23 @@ def test_extract_article_content(test_scrapy_html_1):
     assert "<style>" not in content
 
 
+def test_extract_article_content_includes_links_at_paragraph_start():
+    html = """
+    <html>
+        <body>
+            <p>
+                <a href="/article">Linked text</a> continues the paragraph.
+            </p>
+            <p>Text before <a href="/other">excluded link</a> text after.</p>
+            <a href="/outside">excluded outside link</a>
+        </body>
+    </html>
+    """
+    content = extract_article_content(Selector(text=html))
+
+    assert content == "Linked text continues the paragraph. Text before text after."
+
+
 def test_extract_article_content_no_body(monkeypatch, test_scrapy_html_1):
     monkeypatch.setattr(Selector, "css", lambda *_args, **_kwargs: None)
     selector = Selector(text=test_scrapy_html_1)

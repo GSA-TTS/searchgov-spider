@@ -14,8 +14,8 @@ log = logging.getLogger(__name__)
 
 def extract_article_content(html_selector: Selector) -> str:
     """
-    Extracts the main content from an article in HTML while excluding links, button text, etc,
-    and ignoring <style> and <script> tags.
+    Extracts article text while excluding links except when a paragraph begins with one.
+    Button text and text from <style> and <script> tags are also excluded.
 
     :param html_selector: Scrapy HTML content selector.
     :return: The extracted content as a string.
@@ -27,7 +27,10 @@ def extract_article_content(html_selector: Selector) -> str:
         return ""
 
     content_text = body.xpath(
-        ".//text()[not(ancestor::a) and not(ancestor::button) and not(ancestor::style) and not(ancestor::script)]",
+        ".//text()[not(ancestor::a) and not(ancestor::button) "
+        "and not(ancestor::style) and not(ancestor::script)] | "
+        ".//p[*[1][self::a] and not(a[1]/preceding-sibling::text()[normalize-space()])]//text()["
+        "not(ancestor::button) and not(ancestor::style) and not(ancestor::script)]",
     ).getall()
 
     content_text = " ".join(text.strip() for text in content_text if text.strip())
