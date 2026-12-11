@@ -1,9 +1,9 @@
 apscheduler==3.11.3
 cchardet==2.2.0a2 # C version of chardet
 click==8.5.1
-coverage==7.17.5
+coverage==7.18.0
 defusedxml==0.7.1
-faker==40.43.0
+faker==40.69.0
 freezegun==1.5.5
 langdetect==1.0.9
 newspaper4k[all]==0.9.6 # This also installs the nltk library
@@ -20,7 +20,7 @@ python-dateutil==2.9.0.post0
 python-dotenv==1.2.2
 python-json-logger==4.2.0
 redis==5.3.1 # 6.0.0 is not compatible with redis 6
-reportlab==5.1.0
+reportlab==5.1.3
 rich==15.0.0
 ruff==0.17.6 # this version also need to be updated in .pre-commit-config.yaml
 scrapy==2.18.0
