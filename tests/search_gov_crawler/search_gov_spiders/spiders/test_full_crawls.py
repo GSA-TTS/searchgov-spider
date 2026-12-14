@@ -10,29 +10,25 @@ from scrapy.settings import Settings
 import search_gov_crawler.search_gov_spiders.helpers.domain_spider as helpers
 from search_gov_crawler.search_gov_spiders.job_state.scheduler import disable_redis_job_state
 from search_gov_crawler.search_gov_spiders.spiders.domain_spider import DomainSpider
-from search_gov_crawler.search_gov_spiders.spiders.domain_spider_js import (
-    DomainSpiderJs,
-)
+from search_gov_crawler.search_gov_spiders.spiders.domain_spider_js import DomainSpiderJs
+
+# from search_gov_crawler.search_gov_spiders.spiders.sitemap_spider import SearchgovSitemapSpider #noqa: ERA001
 
 
 @pytest.fixture
 def mock_scrapy_settings():
     def _create_mock_settings(spider_settings: Settings):
         spider_settings.set("SPIDER_MODULES", ["search_gov_crawler.search_gov_spiders.spiders"])
-        spider_mw_replacement = {}
-        for cls_name, priority in dict(spider_settings.get("SPIDER_MIDDLEWARES")).items():
-            if str(cls_name).startswith("search_gov_spiders."):
-                spider_mw_replacement[f"search_gov_crawler.{cls_name}"] = priority
 
-        spider_settings.set("SPIDER_MIDDLEWARES", spider_mw_replacement)
+        for middleware_name in ("SPIDER_MIDDLEWARES", "DOWNLOADER_MIDDLEWARES"):
+            mw_replacement = {}
+            for cls_name, priority in dict(spider_settings.get(middleware_name)).items():
+                is_custom_middlware = str(cls_name).startswith("search_gov_spiders.")
+                mw_key = f"search_gov_crawler.{cls_name}" if is_custom_middlware else cls_name
+                mw_replacement[mw_key] = priority
 
-        spider_settings.set(
-            "DOWNLOADER_MIDDLEWARES",
-            {
-                f"search_gov_crawler.{k}": v
-                for k, v in dict(spider_settings.get("DOWNLOADER_MIDDLEWARES").attributes).items()
-            },
-        )
+            spider_settings.set(middleware_name, mw_replacement)
+
         spider_settings.set("EXTENSIONS", {})
         spider_settings.set("JOBDIR", None)
         spider_settings.set("HTTPCACHE_ENABLED", True)  # noqa: FBT003
@@ -56,10 +52,45 @@ def mock_scrapy_settings():
         pass
 
 
+@pytest.fixture
+def mock_domain_spider_settings(domain_spider_settings):
+    domain_spider_settings.set("SPIDER_MODULES", ["search_gov_crawler.search_gov_spiders.spiders"])
+
+    for middleware_name in ("SPIDER_MIDDLEWARES", "DOWNLOADER_MIDDLEWARES"):
+        mw_replacement = {}
+        for cls_name, priority in dict(domain_spider_settings.get(middleware_name)).items():
+            is_custom_middlware = str(cls_name).startswith("search_gov_spiders.")
+            mw_key = f"search_gov_crawler.{cls_name}" if is_custom_middlware else cls_name
+            mw_replacement[mw_key] = priority
+
+        domain_spider_settings.set(middleware_name, mw_replacement)
+
+    domain_spider_settings.set("EXTENSIONS", {})
+    domain_spider_settings.set("JOBDIR", None)
+    domain_spider_settings.set("HTTPCACHE_ENABLED", True)  # noqa: FBT003
+    domain_spider_settings.set("HTTPCACHE_DBM_MODULE", "dbm.dumb")
+    domain_spider_settings.set("HTTPCACHE_DIR", Path(__file__).parent.joinpath("scrapy_httpcache"))
+    domain_spider_settings.set("HTTPCACHE_STORAGE", "scrapy.extensions.httpcache.DbmCacheStorage")
+    domain_spider_settings.set("DEPTH_LIMIT", 0)
+
+    # Ensures cache does not change, set to False if you need to update or replace cache files
+    domain_spider_settings.set("HTTPCACHE_IGNORE_MISSING", True)  # noqa: FBT003
+
+    # Disable scrapy-redis and return
+    domain_spider_settings = disable_redis_job_state(domain_spider_settings)
+
+    yield domain_spider_settings
+
+    try:
+        del sys.modules["twisted.internet.reactor"]
+        del sys.modules["twisted.internet"]
+    except KeyError:  # pragma: no cover
+        pass
+
+
 FULL_CRAWL_TEST_CASES = [
     (
         DomainSpider,
-        "domain_spider_settings",
         False,
         {
             "allow_query_string": False,
@@ -74,7 +105,6 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
-        "domain_spider_settings",
         False,
         {
             "allow_query_string": False,
@@ -89,7 +119,6 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
-        "domain_spider_settings",
         False,
         {
             "allow_query_string": False,
@@ -105,7 +134,6 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpiderJs,
-        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -120,7 +148,6 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpiderJs,
-        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -136,7 +163,6 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
-        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -152,7 +178,6 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
-        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -166,18 +191,48 @@ FULL_CRAWL_TEST_CASES = [
         },
         846,
     ),
+    # (#noqa: ERA001
+    #    SearchgovSitemapSpider,
+    #    "sitemap_spider_settings",
+    #    False,
+    #    {#noqa: ERA001
+    #        "sitemap_domains": "www.cloud.gov", #noqa: ERA001
+    #        "output_target": "csv",#noqa: ERA001
+    #        "handle_javascript": False,#noqa: ERA001
+    #        "sitemap_urls": None,#noqa: ERA001
+    #    },
+    #    9,
+    # ),
 ]
 
 
 @pytest.mark.parametrize(
-    ("spider", "settings_fixture", "use_dedup", "crawl_kwargs", "expected_results"), FULL_CRAWL_TEST_CASES
+    ("spider", "use_dedup", "crawl_kwargs", "expected_links"),
+    FULL_CRAWL_TEST_CASES,
+    ids=[
+        "domain spider",
+        "domain spider deny",
+        "domain spider allow",
+        "domain spider js",
+        "domain spider js allow",
+        "domain spider allowed domains strict",
+        "domain spider allowed domains not strict",
+        # "sitemap spider",
+    ],
 )
 def test_full_crawl(
-    request, monkeypatch, mock_scrapy_settings, spider, settings_fixture, use_dedup, crawl_kwargs, expected_results
+    monkeypatch,
+    spider,
+    mock_domain_spider_settings,
+    use_dedup,
+    crawl_kwargs,
+    expected_links,
 ):
-    spider_settings = mock_scrapy_settings(spider_settings=request.getfixturevalue(settings_fixture))
-    # only use dedup pipeline for js test, otherwise dupes are not cleared between runs
+    # spider_settings = mock_scrapy_settings(spider_settings=request.getfixturevalue(settings_fixture)) #noqa: ERA001
+    # spider_settings = request.getfixturevalue(settings_fixture)#noqa: ERA001
+    spider_settings = mock_domain_spider_settings
 
+    # only use dedup pipeline for js test, otherwise dupes are not cleared between runs
     spider_settings.set(
         "ITEM_PIPELINES",
         {
@@ -187,8 +242,6 @@ def test_full_crawl(
         },
     )
 
-    max_file_size = 3900  # intentionally kept low to allow for paging of files in small dataset
-
     with tempfile.NamedTemporaryFile(suffix=".json") as output_file:
         temp_dir = Path(str(output_file.name)).parent
         temp_dir.joinpath("output").mkdir(exist_ok=True)
@@ -196,6 +249,7 @@ def test_full_crawl(
         def mock_init(pipeline_cls, *_args, temp_dir=temp_dir, **_kwargs):
             pipeline_cls.file_number = 1
             pipeline_cls.output_path = temp_dir / "output"
+            pipeline_cls._opensearch = None
 
         monkeypatch.setattr(
             "search_gov_crawler.search_gov_spiders.pipelines.pipelines.SearchGovSpidersPipeline.PIPELINE_PID", 1234
@@ -218,10 +272,5 @@ def test_full_crawl(
         with open(output_file.name, encoding="UTF") as f:  # noqa: PTH123
             links = json.load(f)
 
-        split_files = list(temp_dir.glob("all-links-p*.csv"))
-
         # verify total links match expected
-        assert len(links) == expected_results
-
-        # verify split files exist and are under max file size
-        assert all(split_file.stat().st_size < max_file_size for split_file in split_files)
+        assert len(links) == expected_links

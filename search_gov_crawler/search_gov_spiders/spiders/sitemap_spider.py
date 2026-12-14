@@ -25,7 +25,7 @@ class SearchgovSitemapSpider(SitemapSpider):
     def __init__(
         self,
         *args,
-        allowed_domains: StrOrSequence,
+        sitemap_domains: StrOrSequence,
         output_target: str = "opensearch",
         handle_javascript: bool = False,
         sitemap_urls: OptionalStrOrSequence = None,
@@ -34,9 +34,9 @@ class SearchgovSitemapSpider(SitemapSpider):
     ):
 
         super().__init__(*args, **kwargs)
-        self.allowed_domains = list(split_optional_str_or_sequence(allowed_domains))
+        self.sitemap_domains = list(split_optional_str_or_sequence(sitemap_domains))
         self.output_target = output_target
-        self.sitemap_urls = self.generate_sitemap_urls(sitemap_urls, allowed_domains)
+        self.sitemap_urls = self.generate_sitemap_urls(sitemap_urls, sitemap_domains)
         self.handle_javascript = helpers.force_bool(handle_javascript)
         self.started_by = started_by
 
@@ -46,19 +46,19 @@ class SearchgovSitemapSpider(SitemapSpider):
         # create unique id to help with job state queues and elsewhere
         self.spider_id = helpers.generate_spider_id_from_args(
             self.name,
-            self.allowed_domains,
+            self.sitemap_domains,
             self.sitemap_urls,
         )
         self.searchgov_settings = SearchgovSettings()
 
-    def generate_sitemap_urls(self, sitemap_urls: OptionalStrOrSequence, allowed_domains: StrOrSequence) -> tuple:
+    def generate_sitemap_urls(self, sitemap_urls: OptionalStrOrSequence, sitemap_domains: StrOrSequence) -> tuple:
         """Combine input sitemap urls with other common locations"""
         sitemaps = set()
 
         # add sitemap urls verbatim
         sitemaps.update(split_optional_str_or_sequence(sitemap_urls))
 
-        for allowed_domain in split_optional_str_or_sequence(allowed_domains):
+        for allowed_domain in split_optional_str_or_sequence(sitemap_domains):
             homepage_url = urlunparse(urlparse(f"//{allowed_domain}")._replace(scheme="https"))
             sitemaps.add(urljoin(homepage_url, "robots.txt"))
             sitemaps.update(urljoin(homepage_url, sitemap_location) for sitemap_location in SITEMAP_LOCATIONS)
