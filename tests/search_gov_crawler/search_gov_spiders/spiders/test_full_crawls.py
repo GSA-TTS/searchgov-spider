@@ -51,42 +51,6 @@ def mock_scrapy_settings():
         pass
 
 
-@pytest.fixture
-def mock_domain_spider_settings(domain_spider_settings):
-    domain_spider_settings.set("SPIDER_MODULES", ["search_gov_crawler.search_gov_spiders.spiders"])
-
-    for middleware_name in ("SPIDER_MIDDLEWARES", "DOWNLOADER_MIDDLEWARES"):
-        mw_replacement = {}
-        for cls_name, priority in dict(domain_spider_settings.get(middleware_name)).items():
-            is_custom_middlware = str(cls_name).startswith("search_gov_spiders.")
-            mw_key = f"search_gov_crawler.{cls_name}" if is_custom_middlware else cls_name
-            mw_replacement[mw_key] = priority
-
-        domain_spider_settings.set(middleware_name, mw_replacement)
-
-    domain_spider_settings.set("EXTENSIONS", {})
-    domain_spider_settings.set("JOBDIR", None)
-    domain_spider_settings.set("HTTPCACHE_ENABLED", True)  # noqa: FBT003
-    domain_spider_settings.set("HTTPCACHE_DBM_MODULE", "dbm.dumb")
-    domain_spider_settings.set("HTTPCACHE_DIR", Path(__file__).parent.joinpath("scrapy_httpcache"))
-    domain_spider_settings.set("HTTPCACHE_STORAGE", "scrapy.extensions.httpcache.DbmCacheStorage")
-    domain_spider_settings.set("DEPTH_LIMIT", 0)
-
-    # Ensures cache does not change, set to False if you need to update or replace cache files
-    domain_spider_settings.set("HTTPCACHE_IGNORE_MISSING", True)  # noqa: FBT003
-
-    # Disable scrapy-redis and return
-    domain_spider_settings = disable_redis_job_state(domain_spider_settings)
-
-    yield domain_spider_settings
-
-    try:
-        del sys.modules["twisted.internet.reactor"]
-        del sys.modules["twisted.internet"]
-    except KeyError:  # pragma: no cover
-        pass
-
-
 FULL_CRAWL_TEST_CASES = [
     (
         DomainSpider,
