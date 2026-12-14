@@ -10,7 +10,7 @@ from search_gov_crawler.search_gov_spiders.spiders.sitemap_spider import Searchg
 
 @pytest.fixture
 def required_sitemap_spider_kwargs():
-    return {"allowed_domains": "www.example.gov"}
+    return {"sitemap_domains": "www.example.gov"}
 
 
 @pytest.fixture
@@ -39,9 +39,9 @@ def base_sitemap_spider(create_sitemap_spider):
     [
         ({}, 1),
         ({"sitemap_urls": ["https://www.example.gov/sitemap.xml", "https://www.example.gov/custom-sitemap.xml"]}, 2),
-        ({"allowed_domains": "www.example.gov,www.example-two.gov"}, len(SITEMAP_LOCATIONS) + 2),
+        ({"sitemap_domains": "www.example.gov,www.example-two.gov"}, len(SITEMAP_LOCATIONS) + 2),
     ],
-    ids=["no input, expect robots.txt", "one new, one duplicate", "multiple allowed domains, double urls"],
+    ids=["no input, expect robots.txt", "one new, one duplicate", "multiple sitemap domains, double urls"],
 )
 def test_sitemap_spider_sitemap_urls(create_sitemap_spider, spider_kwargs, additional_sitemaps):
     sitemap_spider = create_sitemap_spider(spider_kwargs)
@@ -163,7 +163,10 @@ PROJECT_SETTINGS_TEST_CASES = [
     ),
     (
         "DOWNLOADER_MIDDLEWARES",
-        {"search_gov_spiders.middlewares.SearchGovSpidersDownloaderMiddleware": 543},
+        {
+            "scrapy.downloadermiddlewares.offsite.OffsiteMiddleware": None,
+            "search_gov_spiders.middlewares.SearchGovSpidersDownloaderMiddleware": 543,
+        },
     ),
     (
         "EXTENSIONS",

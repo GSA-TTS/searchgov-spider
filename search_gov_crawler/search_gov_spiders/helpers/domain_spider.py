@@ -228,17 +228,18 @@ def force_bool(value: Any) -> bool:
     return str(value).lower() == "true"
 
 
-def get_domain_visits(spider: SearchGovDomainSpider) -> dict:
+def get_domain_visits(spider: SearchGovDomainSpider, domain_attr: str = "allowed_domains") -> dict:
     """
-    For all allowed domains, query redis and aggregate results for later use.
+    For all spider domains, query redis and aggregate results for later use.  Allow modification of
+    spider domain attribute for ease of reuse.
     Normalize domains by lowercasing and removing "www." prefix to match how they are stored in redis.
     """
 
     domain_visits = {}
     redis = init_redis_client(db=2)
 
-    for allowed_domain in spider.allowed_domains:
-        if normalized_domain := normalize_domain_for_dap_lookup(allowed_domain):
+    for domain in getattr(spider, domain_attr):
+        if normalized_domain := normalize_domain_for_dap_lookup(domain):
             domain_visits.update(get_avg_daily_visits_by_domain(redis=redis, domain=normalized_domain, days_back=7))
 
     spider.logger.info("Retrieved %d DAP daily visit domain records for spider", len(domain_visits))

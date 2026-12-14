@@ -178,6 +178,19 @@ def test_force_bool(value, expected):
     assert ds_helpers.force_bool(value) is expected
 
 
+@pytest.fixture
+def mock_visits_lookup(mocker):
+    mocker.patch("search_gov_crawler.search_gov_spiders.helpers.domain_spider.init_redis_client")
+    mock_avg_daily_vists = mocker.patch(
+        "search_gov_crawler.search_gov_spiders.helpers.domain_spider.get_avg_daily_visits_by_domain",
+    )
+    mock_avg_daily_vists.side_effect = [
+        {"test1.example.com": 100, "example.com": 200},
+        {"test1.example2.com": 100, "example2.com": 200},
+        {"subtest.test1.example.com": 100, "test1.example.com": 200},
+    ]
+
+
 GET_DOMAIN_VISITS_TEST_CASES = [
     (["example.com"], {"test1.example.com": 100, "example.com": 200}),
     (
@@ -198,25 +211,26 @@ GET_DOMAIN_VISITS_TEST_CASES = [
 ]
 
 
+@pytest.mark.usefixtures("mock_visits_lookup")
 @pytest.mark.parametrize(("allowed_domains", "expected_domain_visits"), GET_DOMAIN_VISITS_TEST_CASES)
-def test_get_domain_visits(mocker, allowed_domains, expected_domain_visits):
+def test_get_domain_visits(allowed_domains, expected_domain_visits):
     spider = Spider(
         name="test_spider",
         allowed_domains=allowed_domains,
         start_urls=["https://www.example.com"],
     )
-
-    mocker.patch("search_gov_crawler.search_gov_spiders.helpers.domain_spider.init_redis_client")
-    mock_avg_daily_vists = mocker.patch(
-        "search_gov_crawler.search_gov_spiders.helpers.domain_spider.get_avg_daily_visits_by_domain",
-    )
-    mock_avg_daily_vists.side_effect = [
-        {"test1.example.com": 100, "example.com": 200},
-        {"test1.example2.com": 100, "example2.com": 200},
-        {"subtest.test1.example.com": 100, "test1.example.com": 200},
-    ]
-
     assert ds_helpers.get_domain_visits(spider) == expected_domain_visits
+
+
+@pytest.mark.usefixtures("mock_visits_lookup")
+def test_get_domain_visits_domain_attr():
+    spider = Spider(
+        name="test_spider",
+        some_other_domains=["example.com"],
+        start_urls=["https://www.example.com"],
+    )
+
+    assert ds_helpers.get_domain_visits(spider, "some_other_domains") == {"test1.example.com": 100, "example.com": 200}
 
 
 @pytest.mark.parametrize(("resource_type", "should_abort"), [("7z", True), ("html", False)])

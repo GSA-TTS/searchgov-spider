@@ -11,8 +11,7 @@ import search_gov_crawler.search_gov_spiders.helpers.domain_spider as helpers
 from search_gov_crawler.search_gov_spiders.job_state.scheduler import disable_redis_job_state
 from search_gov_crawler.search_gov_spiders.spiders.domain_spider import DomainSpider
 from search_gov_crawler.search_gov_spiders.spiders.domain_spider_js import DomainSpiderJs
-
-# from search_gov_crawler.search_gov_spiders.spiders.sitemap_spider import SearchgovSitemapSpider #noqa: ERA001
+from search_gov_crawler.search_gov_spiders.spiders.sitemap_spider import SearchgovSitemapSpider
 
 
 @pytest.fixture
@@ -91,6 +90,7 @@ def mock_domain_spider_settings(domain_spider_settings):
 FULL_CRAWL_TEST_CASES = [
     (
         DomainSpider,
+        "domain_spider_settings",
         False,
         {
             "allow_query_string": False,
@@ -105,6 +105,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
+        "domain_spider_settings",
         False,
         {
             "allow_query_string": False,
@@ -119,6 +120,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
+        "domain_spider_settings",
         False,
         {
             "allow_query_string": False,
@@ -134,6 +136,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpiderJs,
+        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -148,6 +151,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpiderJs,
+        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -163,6 +167,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
+        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -178,6 +183,7 @@ FULL_CRAWL_TEST_CASES = [
     ),
     (
         DomainSpider,
+        "domain_spider_settings",
         True,
         {
             "allow_query_string": False,
@@ -191,23 +197,59 @@ FULL_CRAWL_TEST_CASES = [
         },
         846,
     ),
-    # (#noqa: ERA001
-    #    SearchgovSitemapSpider,
-    #    "sitemap_spider_settings",
-    #    False,
-    #    {#noqa: ERA001
-    #        "sitemap_domains": "www.cloud.gov", #noqa: ERA001
-    #        "output_target": "csv",#noqa: ERA001
-    #        "handle_javascript": False,#noqa: ERA001
-    #        "sitemap_urls": None,#noqa: ERA001
-    #    },
-    #    9,
-    # ),
+    (
+        SearchgovSitemapSpider,
+        "sitemap_spider_settings",
+        False,
+        {
+            "sitemap_domains": "www.cloud.gov",
+            "output_target": "csv",
+            "handle_javascript": False,
+            "sitemap_urls": None,
+        },
+        9,
+    ),
+    (
+        SearchgovSitemapSpider,
+        "sitemap_spider_settings",
+        False,
+        {
+            "sitemap_domains": "docs.cloud.gov",
+            "output_target": "csv",
+            "handle_javascript": False,
+            "sitemap_urls": None,
+        },
+        399,
+    ),
+    (
+        SearchgovSitemapSpider,
+        "sitemap_spider_settings",
+        False,
+        {
+            "sitemap_domains": "www.cloud.gov",
+            "output_target": "csv",
+            "handle_javascript": False,
+            "sitemap_urls": "https://tts.gsa.gov/sitemap.xml",
+        },
+        49,
+    ),
+    (
+        SearchgovSitemapSpider,
+        "sitemap_spider_settings",
+        False,
+        {
+            "sitemap_domains": "www.cloud.gov",
+            "output_target": "csv",
+            "handle_javascript": False,
+            "sitemap_urls": "https://www.cloud.gov/sitemap-index.xml,https://api.data.gov/sitemap.xml,https://tts.gsa.gov/sitemap.xml",
+        },
+        57,
+    ),
 ]
 
 
 @pytest.mark.parametrize(
-    ("spider", "use_dedup", "crawl_kwargs", "expected_links"),
+    ("spider", "spider_settings", "use_dedup", "crawl_kwargs", "expected_links"),
     FULL_CRAWL_TEST_CASES,
     ids=[
         "domain spider",
@@ -217,20 +259,23 @@ FULL_CRAWL_TEST_CASES = [
         "domain spider js allow",
         "domain spider allowed domains strict",
         "domain spider allowed domains not strict",
-        # "sitemap spider",
+        "sitemap spider sitemap index",
+        "sitemap spider sitemap",
+        "sitemap spider custom sitemap url",
+        "sitemap spider multiple sitemaps",
     ],
 )
 def test_full_crawl(
+    request,
     monkeypatch,
+    mock_scrapy_settings,
     spider,
-    mock_domain_spider_settings,
+    spider_settings,
     use_dedup,
     crawl_kwargs,
     expected_links,
 ):
-    # spider_settings = mock_scrapy_settings(spider_settings=request.getfixturevalue(settings_fixture)) #noqa: ERA001
-    # spider_settings = request.getfixturevalue(settings_fixture)#noqa: ERA001
-    spider_settings = mock_domain_spider_settings
+    spider_settings = mock_scrapy_settings(spider_settings=request.getfixturevalue(spider_settings))
 
     # only use dedup pipeline for js test, otherwise dupes are not cleared between runs
     spider_settings.set(
@@ -258,7 +303,7 @@ def test_full_crawl(
             "search_gov_crawler.search_gov_spiders.pipelines.pipelines.SearchGovSpidersPipeline.__init__",
             mock_init,
         )
-        monkeypatch.setattr(helpers, "get_domain_visits", lambda _: {})
+        monkeypatch.setattr(helpers, "get_domain_visits", lambda *args, **kwargs: {})
         monkeypatch.setattr(
             f"search_gov_crawler.search_gov_spiders.spiders.{spider.name}.BaseSettings.setmodule",
             lambda *_args, **_kwargs: None,

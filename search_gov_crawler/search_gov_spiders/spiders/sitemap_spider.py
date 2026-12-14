@@ -41,7 +41,7 @@ class SearchgovSitemapSpider(SitemapSpider):
         self.started_by = started_by
 
         # gather domain visits for domain and subdomains
-        self.domain_visits = helpers.get_domain_visits(self)
+        self.domain_visits = helpers.get_domain_visits(self, domain_attr="sitemap_domains")
 
         # create unique id to help with job state queues and elsewhere
         self.spider_id = helpers.generate_spider_id_from_args(
@@ -58,8 +58,8 @@ class SearchgovSitemapSpider(SitemapSpider):
         # add sitemap urls verbatim
         sitemaps.update(split_optional_str_or_sequence(sitemap_urls))
 
-        for allowed_domain in split_optional_str_or_sequence(sitemap_domains):
-            homepage_url = urlunparse(urlparse(f"//{allowed_domain}")._replace(scheme="https"))
+        for sitemap_domain in split_optional_str_or_sequence(sitemap_domains):
+            homepage_url = urlunparse(urlparse(f"//{sitemap_domain}")._replace(scheme="https"))
             sitemaps.add(urljoin(homepage_url, "robots.txt"))
             sitemaps.update(urljoin(homepage_url, sitemap_location) for sitemap_location in SITEMAP_LOCATIONS)
 
