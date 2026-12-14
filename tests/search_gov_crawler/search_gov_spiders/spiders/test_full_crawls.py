@@ -214,6 +214,18 @@ FULL_CRAWL_TEST_CASES = [
         "sitemap_spider_settings",
         False,
         {
+            "sitemap_domains": "www.cloud.gov",
+            "output_target": "csv",
+            "handle_javascript": True,
+            "sitemap_urls": None,
+        },
+        9,
+    ),
+    (
+        SearchgovSitemapSpider,
+        "sitemap_spider_settings",
+        False,
+        {
             "sitemap_domains": "docs.cloud.gov",
             "output_target": "csv",
             "handle_javascript": False,
@@ -260,6 +272,7 @@ FULL_CRAWL_TEST_CASES = [
         "domain spider allowed domains strict",
         "domain spider allowed domains not strict",
         "sitemap spider sitemap index",
+        "sitemap spider sitemap index javascript",
         "sitemap spider sitemap",
         "sitemap spider custom sitemap url",
         "sitemap spider multiple sitemaps",
