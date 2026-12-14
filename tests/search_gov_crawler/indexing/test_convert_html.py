@@ -73,6 +73,123 @@ def test_convert_html_no_content(create_item_with_content):
     assert result == {}
 
 
+def test_convert_html_uses_xpath_when_trafilatura_returns_no_content(create_item_with_content, monkeypatch):
+    monkeypatch.setattr(transform.trafilatura, "extract", lambda *_args, **_kwargs: None)
+    html_content = """
+    <html lang="en">
+    <head>
+        <title>Test Article</title>
+        <meta name="description" content="Test description.">
+        <meta name="keywords" content="test, article">
+    </head>
+    <body>
+        <header>
+            <p>Header content must not be indexed.</p>
+            <div><p>Nested header content must not be indexed either.</p></div>
+        </header>
+        <div class="page-usa-banner-wrapper">
+            <p>Banner class content must not be indexed.</p>
+            <div><p>Nested banner class content must not be indexed either.</p></div>
+        </div>
+        <h1>Test Article</h1>
+        <p><a href="/linked">Linked paragraph text</a> continues here. Keep this sentence. ### Ignore this sentence.</p>
+    </body>
+    </html>
+    """
+    item = create_item_with_content(content=html_content)
+
+    result = transform.convert_html(item=item)
+
+    assert "Linked paragraph text continues here." in result["content_en"]
+    assert "Keep this sentence." in result["content_en"]
+    assert "Header content" not in result["content_en"]
+    assert "Nested header content" not in result["content_en"]
+    assert "Banner class content" not in result["content_en"]
+    assert "Nested banner class content" not in result["content_en"]
+    assert "Ignore this sentence." not in result["content_en"]
+
+
+def test_convert_html_uses_trafilatura_content(create_item_with_content, monkeypatch):
+    html_content = """
+    <html lang="en">
+    <head><title>Test Article</title></head>
+    <body><p>XPath fallback text.</p></body>
+    </html>
+    """
+    calls = {}
+
+    def extract(content, **kwargs):
+        calls["content"] = content
+        calls["kwargs"] = kwargs
+        return "Trafilatura extracted text. ### Ignore everything after this marker."
+
+    monkeypatch.setattr(transform.trafilatura, "extract", extract)
+    item = create_item_with_content(content=html_content)
+
+    result = transform.convert_html(item=item)
+
+    assert result["content_en"] == "Trafilatura extracted text."
+    assert calls["content"] == html_content
+    assert calls["kwargs"] == {
+        "url": "https://example.com/test-article",
+        "options": transform.TRAFILATURA_OPTIONS,
+        "prune_xpath": "//*[contains(@class, 'usa-banner')]",
+    }
+    options = calls["kwargs"]["options"]
+    assert options.fast is True
+    assert options.comments is False
+    assert options.formatting is False
+    assert options.images is False
+    assert options.links is False
+    assert options.tables is True
+    assert options.format == "txt"
+    assert options.tei_validation is False
+    assert options.max_tree_size == 50_000
+    assert options.config["DEFAULT"]["EXTENSIVE_DATE_SEARCH"] == "off"
+    assert options.config["DEFAULT"]["MAX_TREE_SIZE"] == "50000"
+
+
+def test_convert_html_keeps_table_text_without_pipe_delimiters(create_item_with_content):
+    html_content = """
+    <html lang="en">
+    <head>
+        <title>Budget overview</title>
+        <meta name="description" content="A summary of agency funding.">
+        <meta name="keywords" content="budget, funding">
+    </head>
+    <body>
+        <article>
+            <h1>Budget overview</h1>
+            <div class="page-usa-banner-wrapper">
+                <p>Banner class content that should not enter indexed content.</p>
+                <div><p>Nested banner class content should not enter indexed content.</p></div>
+            </div>
+            <p>This article explains how annual funding is allocated across government programs.</p>
+            <p>The table below lists each program and its funding levels for the fiscal year.</p>
+            <table>
+                <thead><tr><th>Program</th><th>Funding</th></tr></thead>
+                <tbody>
+                    <tr><td>Research</td><td>$10 million</td></tr>
+                    <tr><td>Public services</td><td>$20 million</td></tr>
+                </tbody>
+            </table>
+            <p>These funding levels support services across the country.</p>
+        </article>
+    </body>
+    </html>
+    """
+    item = create_item_with_content(content=html_content)
+
+    result = transform.convert_html(item=item)
+
+    assert "Program Funding" in result["content_en"]
+    assert "Research $10 million" in result["content_en"]
+    assert "Public services $20 million" in result["content_en"]
+    assert "Banner class content" not in result["content_en"]
+    assert "Nested banner class content" not in result["content_en"]
+    assert "|" not in result["content_en"]
+
+
 def test_convert_html_no_title_or_description(create_item_with_content):
     html_content = """
     <html lang="en">
@@ -126,7 +243,7 @@ def test_convert_html_with_publish_date(create_item_with_content):
     item = create_item_with_content(content=html_content)
     result = transform.convert_html(item=item)
     assert result is not None
-    assert result["updated"] is not None  # newspaper4k may or may not parse date from meta; this checks for any value.
+    assert result["updated"] is not None
 
 
 def test_convert_html_with_out_publish_date(create_item_with_content):
@@ -144,8 +261,7 @@ def test_convert_html_with_out_publish_date(create_item_with_content):
     item = create_item_with_content(content=html_content)
     result = transform.convert_html(item=item)
     assert result is not None
-    assert result["updated"] != ""
-    assert result["updated"] is None  # newspaper4k may or may not parse date from meta; this checks for any value.
+    assert result["updated"] is None
 
 
 def test_convert_html_languages(create_item_with_content):
