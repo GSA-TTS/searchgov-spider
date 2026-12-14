@@ -1,9 +1,11 @@
 import logging
+from copy import deepcopy
 from io import BytesIO
 
-import newspaper
+import trafilatura
 from pypdf import PdfReader
 from pypdf.errors import FileNotDecryptedError, PdfReadError
+from trafilatura.settings import DEFAULT_CONFIG, Extractor
 
 from search_gov_crawler.indexing import helpers
 from search_gov_crawler.indexing.parse import convert_html_scrapy, get_pdf_links, get_pdf_meta, get_pdf_text
@@ -11,6 +13,22 @@ from search_gov_crawler.search_gov_spiders.helpers import content, encoding
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 
 log = logging.getLogger(__name__)
+
+TRAFILATURA_CONFIG = deepcopy(DEFAULT_CONFIG)
+TRAFILATURA_CONFIG["DEFAULT"]["EXTENSIVE_DATE_SEARCH"] = "off"
+TRAFILATURA_CONFIG["DEFAULT"]["MAX_TREE_SIZE"] = "50000"
+TRAFILATURA_PRUNE_XPATH = "//*[contains(@class, 'usa-banner')]"
+TRAFILATURA_OPTIONS = Extractor(
+    config=TRAFILATURA_CONFIG,
+    output_format="txt",
+    fast=True,
+    comments=False,
+    formatting=False,
+    links=False,
+    images=False,
+    tables=True,
+    tei_validation=False,
+)
 
 # Suppress overly verbose pypdf logging
 logging.getLogger("pypdf._reader").setLevel(logging.ERROR)
@@ -28,39 +46,54 @@ def set_metadata_fields(item: SearchGovSpidersItem) -> dict:
     }
 
 
-def convert_html(item: SearchGovSpidersItem) -> dict:
-    """Extracts and processes article content from HTML using newspaper4k."""
-    html_content = encoding.decode_http_response(response_bytes=item.get("response_bytes", None))
-    config = newspaper.Config()
-    config.fetch_images = False  # we are not using images, do not fetch!
-    config.clean_article_html = False  # we are not using article_html, so don't clean it!
-    article = newspaper.Article(url=item.get("url", None), config=config)
-    article.download(input_html=html_content)
-    article.parse()
-    article.nlp()
+def _remove_markdown_table_pipes(text: str) -> str:
+    """Keep table cell text while dropping Markdown table delimiters and separator rows."""
+    lines = []
+    for line in text.splitlines():
+        stripped_line = line.strip()
+        if not (stripped_line.startswith("|") and stripped_line.endswith("|")):
+            lines.append(line)
+            continue
 
-    article_backup = convert_html_scrapy(html_content=html_content)
-    main_content = article.text or article_backup["content"]
+        cells = stripped_line[1:-1].split("|")
+        if all(cell.strip() and set(cell.strip()) <= {"-", ":"} and "-" in cell for cell in cells):
+            continue
+
+        lines.append(" ".join(cell.strip() for cell in cells))
+
+    return "\n".join(lines)
+
+
+def convert_html(item: SearchGovSpidersItem) -> dict:
+    """Extracts and processes article content from HTML using Trafilatura with an XPath fallback."""
+    html_content = encoding.decode_http_response(response_bytes=item.get("response_bytes", None))
+    extracted_content = trafilatura.extract(
+        html_content,
+        url=item.get("url", None),
+        options=TRAFILATURA_OPTIONS,
+        prune_xpath=TRAFILATURA_PRUNE_XPATH,
+    )
+    if extracted_content:
+        extracted_content = _remove_markdown_table_pipes(extracted_content)
+
+    xpath_data = convert_html_scrapy(html_content=html_content, include_content=not extracted_content)
+    main_content = extracted_content or xpath_data["content"]
+    main_content = main_content.split("###", maxsplit=1)[0].strip()
 
     if not main_content:
         return {}
 
-    title = article_backup["title"] or article.title or article.meta_site_name or None
-    description = article.meta_description or article.summary or article_backup["description"] or None
-    tags = article.tags or article.keywords or article.meta_keywords or article_backup["keywords"] or None
+    title = xpath_data["title"] or None
+    description = xpath_data["description"] or xpath_data["summary"] or None
+    tags = xpath_data["keywords"] or None
 
     time_now_str = helpers.current_utc_iso()
-    path = article.url or article_backup["url"] or item.get("url", None)
+    path = item.get("url", None) or xpath_data["url"]
 
     basename, extension, _ = helpers.get_base_extension(item.get("url", None))
     sha_id = helpers.generate_url_sha256(path)
 
-    language = (
-        article.meta_lang
-        or article_backup["language"]
-        or item.get("response_language", None)
-        or helpers.detect_lang(main_content)
-    )
+    language = xpath_data["language"] or item.get("response_language", None) or helpers.detect_lang(main_content)
     language = language[:2] if language else None
     valid_language = f"_{language}" if language in helpers.ALLOWED_LANGUAGE_CODE else ""
 
@@ -71,14 +104,14 @@ def convert_html(item: SearchGovSpidersItem) -> dict:
         description = description or summary
 
     return {
-        "audience": article_backup["audience"],
-        "changed": helpers.parse_dates_safely(article_backup["changed"]),
+        "audience": xpath_data["audience"],
+        "changed": helpers.parse_dates_safely(xpath_data["changed"]),
         "click_count": None,
         "content_type": "article",
-        "created_at": helpers.parse_dates_safely(article_backup["created_at"]) or time_now_str,
+        "created_at": helpers.parse_dates_safely(xpath_data["created_at"]) or time_now_str,
         "created": None,
         "id": sha_id,
-        "thumbnail_url": article_backup["thumbnail_url"] or None,
+        "thumbnail_url": xpath_data["thumbnail_url"] or None,
         "language": language,
         "mime_type": "text/html",
         "path": path,
@@ -88,7 +121,7 @@ def convert_html(item: SearchGovSpidersItem) -> dict:
         "searchgov_custom3": None,
         "tags": tags,
         "updated_at": time_now_str,
-        "updated": helpers.parse_dates_safely(article.publish_date, article_backup["created_at"]),
+        "updated": helpers.parse_dates_safely(xpath_data["created_at"]),
         f"title{valid_language}": title,
         f"description{valid_language}": content.sanitize_text(str(description)),
         f"content{valid_language}": content.sanitize_text(main_content),

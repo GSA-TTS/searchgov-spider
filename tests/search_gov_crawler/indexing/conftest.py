@@ -11,12 +11,25 @@ from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 
 @pytest.fixture(name="test_scrapy_html_1")
 def fixture_test_scrapy_html_1():
-    return Path(Path(__file__).resolve().parent / "test_scrapy_html_1.html").read_text()
+    return """
+    <html lang="en">
+        <head><title>Test article</title></head>
+        <body><main><p>Test article content.</p></main></body>
+    </html>
+    """
 
 
 @pytest.fixture(name="test_scrapy_html_2")
 def fixture_test_scrapy_html_2():
-    return Path(Path(__file__).resolve().parent / "test_scrapy_html_2.html").read_text()
+    return """
+    <html>
+        <head>
+            <meta name="description" content="Test description">
+            <meta name="keywords" content="test, article">
+            <meta property="og:title" content="Test title">
+        </head>
+    </html>
+    """
 
 
 @pytest.fixture(scope="session")

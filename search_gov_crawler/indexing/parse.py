@@ -14,23 +14,24 @@ log = logging.getLogger(__name__)
 
 def extract_article_content(html_selector: Selector) -> str:
     """
-    Extracts article text while excluding links except when a paragraph begins with one.
-    Button text and text from <style> and <script> tags are also excluded.
+    Extracts article text from <main> when available, otherwise from <body>.
+    Navigation, header, footer, button, style, and script text is excluded.
+    Link text within the selected content area is included.
 
     :param html_selector: Scrapy HTML content selector.
     :return: The extracted content as a string.
     """
 
-    body = html_selector.css("body")
+    content_area = html_selector.css("main") or html_selector.css("body")
 
-    if not body:
+    if not content_area:
         return ""
 
-    content_text = body.xpath(
-        ".//text()[not(ancestor::a) and not(ancestor::button) "
-        "and not(ancestor::style) and not(ancestor::script)] | "
-        ".//p[*[1][self::a] and not(a[1]/preceding-sibling::text()[normalize-space()])]//text()["
-        "not(ancestor::button) and not(ancestor::style) and not(ancestor::script)]",
+    content_text = content_area.xpath(
+        ".//text()[not(ancestor::button) and not(ancestor::style) and not(ancestor::script) "
+        "and not(ancestor::nav) and not(ancestor::header) and not(ancestor::footer) "
+        "and not(ancestor::*[@role='navigation' or @role='banner' or @role='contentinfo']) "
+        "and not(ancestor::*[contains(@class, 'usa-banner')])]",
     ).getall()
 
     content_text = " ".join(text.strip() for text in content_text if text.strip())
@@ -54,9 +55,11 @@ def get_html_meta(html_selector: Selector, meta_names: list) -> dict:
     return meta_values
 
 
-def convert_html_scrapy(html_content: str) -> dict:
+def convert_html_scrapy(html_content: str, *, include_content: bool = True) -> dict:
     """
     Converts HTML content into a dictionary of extracted values for indexing in opensearch.
+
+    Set include_content to False when another extractor already supplied the page text.
     """
 
     return_obj = {}
@@ -108,7 +111,7 @@ def convert_html_scrapy(html_content: str) -> dict:
     for k, v in return_obj.items():
         return_obj[k] = content.replace_whitespace(v)
 
-    return_obj["content"] = extract_article_content(html_selector)
+    return_obj["content"] = extract_article_content(html_selector) if include_content else ""
 
     return return_obj
 

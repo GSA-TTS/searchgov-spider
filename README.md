@@ -13,7 +13,7 @@ The home for the spider that supports [Search.gov](https://www.search.gov).
 The SearchGov Spider application is the main source of search results for [SearchGov](https://github.com/GSA/search-gov).  This app is used to automatically crawl and capture content from domains that SearchGov serves as well as providing means for maintaining these documents in our indices.   The documentation here represents the most current state of the application and our design.
 
 ### Technologies
-We currently run python 3.12.  The spider is based on the open source [scrapy](https://scrapy.org/) framework.  On top of that we use several other open source libraries and scrapy plugins.  See our [requirements file](search_gov_crawler/requirements.txt) for more details.
+We currently run python 3.12.  The spider is based on the open source [scrapy](https://scrapy.org/) framework. HTML text is extracted as plain text with [Trafilatura](https://trafilatura.readthedocs.io/en/latest/), with the existing XPath extraction as a fallback. On top of that we use several other open source libraries and scrapy plugins. See our [requirements file](search_gov_crawler/requirements.txt) for more details.
 
 ### Core Scrapy File Structure
 *Note: Other files and directories are within the repository but the folders and files below relate to those needed for the scrapy framework.
