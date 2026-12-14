@@ -18,7 +18,37 @@ from search_gov_crawler.search_gov_spiders.spiders import SITEMAP_LOCATIONS, Spi
 
 
 class SearchgovSitemapSpider(SitemapSpider):
-    """Sitemap Spider Used for Searchgov"""
+    """
+    Sitemap Spider Used for getting URLs from sitemaps.  Based on the `sitemap_domains` argument it will
+    attempt to discover sitemaps from a list of common locations but also accepts one or more
+    sitemap URLs that it will read from.  The goal of this spider is to grab all data within a sitemap
+    regardless of things that filter URLs from other spiders such as the presence of query strings,
+    being from another domain, etc...
+
+    Playwright javascript handling is built in and can be enabled by setting the `handle_javascript` flag.
+
+    To use the CLI for crawling a sitemap, follow the pattern below.  The desired domains and urls can
+    be either single values or comma separated lists.
+
+    `scrapy crawl domain_spider -a sitemap_domains=<desired_domains> -a sitemap_urls=<desired_urls>`
+
+    Examples:
+    Class Arguments
+    - `sitemap_domains="test-1.example.com,test-2.example.com"`
+    - `sitemap_urls="http://test-1.example.com/sitemap.xml,https://test-2.example.com/sitemap.xml"`
+    - `output_target="csv"`
+
+    - `sitemap_domains="test-3.example.com"`
+    - `sitemap_urls="http://test-3.example.com/sitemap.xml"`
+    - `output_target="opensearch"`
+
+    CLI Usage
+    - ```scrapy crawl sitemap_spider -a sitemap_domains=www.example.com```
+    - ```scrapy crawl sitemap_spider \
+             -a sitemap_domains=test-1.example.com,test-2.example.com \
+             -a sitemap_urls=http://test-1.example.com/,https://test-2.example.com/ \
+             -a output_target=csv```
+    """
 
     name: str = "sitemap_spider"
 

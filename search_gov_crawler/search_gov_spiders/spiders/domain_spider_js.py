@@ -41,10 +41,9 @@ class DomainSpiderJs(CrawlSpider):
     be either single values or comma separated lists. An optional allow_query_string parameter can also
     be passed. The default is false.
 
-    ```scrapy crawl domain_spider\
+    ```scrapy crawl domain_spider_js\
         -a allowed_domains=<desired_domains>\
-        -a start_urls=<desired_urls>\
-        -a output_target=<desired_output_target>```
+        -a start_urls=<desired_urls>```
 
     Examples:
     Class Arguments
@@ -57,15 +56,13 @@ class DomainSpiderJs(CrawlSpider):
     - `output_target="opensearch"`
 
     CLI Usage
-    - `scrapy crawl domain_spider_js -a output_target=csv`
     - ```scrapy crawl domain_spider_js \
              -a allowed_domains=test-1.example.com,test-2.example.com \
-             -a start_urls=http://test-1.example.com/,https://test-2.example.com/\
-             -a output_target=csv```
+             -a start_urls=http://test-1.example.com/,https://test-2.example.com/```
     - ```scrapy crawl domain_spider \
              -a allowed_domains=test-3.example.com \
              -a start_urls=http://test-3.example.com/
-             -a output_target=opensearch```
+             -a allowed_domains_strict=True```
     - ```scrapy crawl domain_spider \
              -a allow_query_string=true \
              -a allowed_domains=test-4.example.com \
