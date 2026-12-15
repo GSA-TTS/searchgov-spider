@@ -69,6 +69,9 @@ class SearchgovSitemapSpider(SitemapSpider):
         self.handle_javascript = helpers.force_bool(handle_javascript)
         self.started_by = started_by
 
+        # capture input here for logging without expanded list of sitemaps
+        self._sitemap_urls = list(split_optional_str_or_sequence(sitemap_urls))
+
         # gather domain visits for domain and subdomains
         self.domain_visits = helpers.get_domain_visits(self, domain_attr="sitemap_domains")
 
