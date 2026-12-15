@@ -95,12 +95,14 @@ def split_allowed_domains(allowed_domains: str) -> list[str]:
     return host_only_domains
 
 
-def get_response_header(response: Response, header_name: str) -> str | None:
-    """Check response for header value and retrun if found"""
+def get_response_header(response: Response, header_name: str, *, use_request: bool = False) -> str | None:
+    """Check response or response's request for header value and return if found"""
 
-    header_value = response.headers.get(header_name)
+    headers_location = (response.request.headers if response.request else {}) if use_request else response.headers
+
+    header_value = headers_location.get(header_name)
     if not header_value:
-        header_value = response.headers.get(header_name.lower())
+        header_value = headers_location.get(header_name.lower())
 
     return header_value.decode() if header_value else None
 

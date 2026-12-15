@@ -294,3 +294,15 @@ class FreshnessSpiderDownloaderMiddleware(BaseSpiderMiddleware):
         )
         response.meta["exception"] = exception
         return response
+
+
+class SearchGovSitemapRequestMiddleware(BaseSpiderMiddleware):
+    """
+    Use this to set meta values for sitemap spider until scrapy is upgraded to
+    version 2.20 when we can use the `sitemap_request` function.
+    """
+
+    def process_request(self, request: Request) -> None:
+        """Set meta to enable javascript"""
+        if self.crawler.spider.handle_javascript:
+            request.meta["playwright"] = True

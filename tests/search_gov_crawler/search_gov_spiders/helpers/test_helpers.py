@@ -134,6 +134,22 @@ def test_get_response_header(mocker):
     assert header == "test_value"
 
 
+def test_get_response_header_use_request(mocker):
+    response = mocker.Mock()
+    response.request.headers.get.side_effect = [None, bytes("test_value", "utf-8")]
+    header = ds_helpers.get_response_header(response, "Test-Header", use_request=True)
+    assert response.headers.get.call_count == 0
+    assert response.request.headers.get.call_count == 2
+    assert header == "test_value"
+
+
+def test_get_response_header_use_request_no_request(mocker):
+    response = mocker.Mock()
+    response.request = None
+    header = ds_helpers.get_response_header(response, "Test-Header", use_request=True)
+    assert header is None
+
+
 @pytest.mark.parametrize(("content_language", "result"), [("en-US", "en"), (None, None)])
 def test_get_response_language_code(mocker, content_language, result):
     mock_get_response_header = mocker.patch(

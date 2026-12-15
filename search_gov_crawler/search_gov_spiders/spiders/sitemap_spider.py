@@ -1,6 +1,5 @@
 from urllib.parse import urljoin, urlparse, urlunparse
 
-from scrapy import Request
 from scrapy.crawler import Crawler
 from scrapy.http import Response
 from scrapy.settings import BaseSettings
@@ -107,19 +106,9 @@ class SearchgovSitemapSpider(SitemapSpider):
                 output_target=self.output_target,
                 response_bytes=response.body,
                 response_language=helpers.get_response_language_code(response=response),
-                source_url=response.request.meta.get("source_url") if response.request else None,
+                source_url=helpers.get_response_header(response=response, header_name="Referer", use_request=True),
                 url=response.url,
             )
-
-    def update_request_meta(self, request: Request, response: Response):
-        """Add the source url to the request meta field for inclusion in the item"""
-        if self.handle_javascript:
-            request.meta["playwright"] = True
-
-        if response.request:
-            request.meta["source_url"] = response.request.url
-
-        return request
 
     @classmethod
     def from_crawler(cls, crawler: Crawler, *args, **kwargs) -> "SearchgovSitemapSpider":

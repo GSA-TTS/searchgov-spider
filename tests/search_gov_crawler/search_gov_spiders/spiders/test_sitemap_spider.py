@@ -64,8 +64,7 @@ def test_sitemap_spider_parse(mocker, base_sitemap_spider):
     )
     mock_get_response_language_code.return_value = "en"
 
-    request = Request(url="https://www.example.gov/sitemap.xml")
-    request.meta["source_url"] = "https://www.example.gov/sitemap.xml"
+    request = Request(url="https://www.example.gov/home/", headers={"Referer": "https://www.example.gov/sitemap.xml"})
     response = Response(
         url="https://www.example.gov/home/",
         body=b"This is a website! can you believe it??",
@@ -86,22 +85,6 @@ def test_sitemap_spider_parse(mocker, base_sitemap_spider):
         "source_url": "https://www.example.gov/sitemap.xml",
         "url": "https://www.example.gov/home/",
     }
-
-
-@pytest.mark.parametrize(
-    ("meta_key", "meta_value"),
-    [("playwright", True), ("source_url", "http://www.example.gov/source")],
-)
-def test_update_request_meta(base_sitemap_spider, meta_key, meta_value):
-    request = Request(url="http://example.gov/page", encoding="utf-8")
-    response_request = Request(url="http://www.example.gov/source", encoding="utf-8")
-
-    base_sitemap_spider.handle_javascript = True
-    updated_request = base_sitemap_spider.update_request_meta(
-        request=request, response=Response(url="http://www.example.com", request=response_request)
-    )
-
-    assert updated_request.meta[meta_key] == meta_value
 
 
 @pytest.fixture
@@ -165,7 +148,7 @@ PROJECT_SETTINGS_TEST_CASES = [
         "DOWNLOADER_MIDDLEWARES",
         {
             "scrapy.downloadermiddlewares.offsite.OffsiteMiddleware": None,
-            "search_gov_spiders.middlewares.SearchGovSpidersDownloaderMiddleware": 543,
+            "search_gov_spiders.middlewares.SearchGovSitemapRequestMiddleware": 100,
         },
     ),
     (
