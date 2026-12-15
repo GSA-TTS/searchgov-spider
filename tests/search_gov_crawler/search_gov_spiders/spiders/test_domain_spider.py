@@ -160,7 +160,8 @@ INVALID_DEPTH_LIMIT_TEST_CASES = [
 
 
 @pytest.mark.parametrize(("spider_cls", "kwargs", "msg"), INVALID_DEPTH_LIMIT_TEST_CASES)
-def test_invalid_args_crawl_limit(mocker, spider_cls, kwargs, msg):
+def test_invalid_args_crawl_limit(mocker, monkeypatch, spider_cls, kwargs, msg):
+    monkeypatch.setattr(helpers, "get_domain_visits", lambda _: {})
     depth_limit = 5000
     with pytest.raises(ValueError, match=msg % depth_limit):
         spider_cls.from_crawler(crawler=mocker.MagicMock(), **kwargs, depth_limit=depth_limit)
