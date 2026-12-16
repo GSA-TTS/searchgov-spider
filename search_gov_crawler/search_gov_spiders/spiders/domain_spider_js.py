@@ -1,4 +1,5 @@
 import warnings
+from collections.abc import AsyncIterator
 
 from scrapy.crawler import Crawler
 from scrapy.exceptions import ScrapyDeprecationWarning
@@ -132,6 +133,12 @@ class DomainSpiderJs(CrawlSpider):
             self.is_sitemap_crawl,
         )
         self.searchgov_settings = SearchgovSettings()
+
+    async def start(self) -> AsyncIterator[Request]:
+        """Enable Playwright for the initial URLs as well as followed links."""
+        async for request in super().start():
+            request.meta["playwright"] = True
+            yield request
 
     @classmethod
     def from_crawler(cls, crawler: Crawler, *args, depth_limit: int | None = None, **kwargs) -> "DomainSpiderJs":
