@@ -14,25 +14,34 @@ from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 
 log = logging.getLogger(__name__)
 
-TRAFILATURA_CONFIG = deepcopy(DEFAULT_CONFIG)
-TRAFILATURA_CONFIG["DEFAULT"]["EXTENSIVE_DATE_SEARCH"] = "off"
-TRAFILATURA_CONFIG["DEFAULT"]["MAX_TREE_SIZE"] = "50000"
-TRAFILATURA_PRUNE_XPATH = "//*[contains(@class, 'usa-banner')]"
-TRAFILATURA_OPTIONS = Extractor(
-    config=TRAFILATURA_CONFIG,
-    output_format="txt",
-    fast=True,
-    comments=False,
-    formatting=False,
-    links=False,
-    images=False,
-    tables=True,
-    tei_validation=False,
-)
-
 # Suppress overly verbose pypdf logging
 logging.getLogger("pypdf._reader").setLevel(logging.ERROR)
 logging.getLogger("pypdf._cmap").setLevel(logging.CRITICAL)
+
+
+def get_trafilatura_configs() -> dict:
+    """Build Trafilatura options and the XPath rule for excluding page chrome."""
+    trafilatura_config = deepcopy(DEFAULT_CONFIG)
+    # Date fields are read from HTML metadata below, so disable Trafilatura's extensive date search.
+    trafilatura_config["DEFAULT"]["EXTENSIVE_DATE_SEARCH"] = "off"
+    trafilatura_config["DEFAULT"]["MAX_TREE_SIZE"] = "50000"
+    trafilatura_options = Extractor(
+        config=trafilatura_config,
+        output_format="txt",
+        fast=True,
+        comments=False,
+        formatting=False,
+        links=False,
+        images=False,
+        # Preserve table cell text; table delimiters are normalized after extraction.
+        tables=True,
+        tei_validation=False,
+    )
+    return {
+        "options": trafilatura_options,
+        # Sitewide USA banners are repeated page chrome, not article content.
+        "prune_xpath": "//*[contains(@class, 'usa-banner')]",
+    }
 
 
 def set_metadata_fields(item: SearchGovSpidersItem) -> dict:
@@ -70,14 +79,14 @@ def convert_html(item: SearchGovSpidersItem) -> dict:
     extracted_content = trafilatura.extract(
         html_content,
         url=item.get("url", None),
-        options=TRAFILATURA_OPTIONS,
-        prune_xpath=TRAFILATURA_PRUNE_XPATH,
+        **get_trafilatura_configs(),
     )
     if extracted_content:
         extracted_content = _remove_markdown_table_pipes(extracted_content)
 
     xpath_data = convert_html_scrapy(html_content=html_content, include_content=not extracted_content)
     main_content = extracted_content or xpath_data["content"]
+    # Press releases use `###` to mark boilerplate; index only the content before it.
     main_content = main_content.split("###", maxsplit=1)[0].strip()
 
     if not main_content:

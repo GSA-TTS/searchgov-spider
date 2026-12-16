@@ -23,23 +23,8 @@ def fixture_create_item_with_content():
     return _create_item_with_content
 
 
-def test_convert_html_valid_article(create_item_with_content):
-    html_content = """
-    <html lang="en">
-    <head>
-        <title>Test Article Title</title>
-        <meta name="description" content="Test article description.">
-        <meta name="keywords" content="test, article, keywords">
-        <meta property="og:image" content="https://example.com/image.jpg">
-        <meta name="language" content="en">
-    </head>
-    <body>
-        <h1>Test Article Title</h1>
-        <p>This is the main content of the test article.</p>
-    </body>
-    </html>
-    """
-    item = create_item_with_content(content=html_content)
+def test_convert_html_valid_article(create_item_with_content, convert_html_valid_article):
+    item = create_item_with_content(content=convert_html_valid_article)
     result = transform.convert_html(item=item)
 
     assert result is not None
@@ -57,46 +42,18 @@ def test_convert_html_valid_article(create_item_with_content):
     assert result["dap_domain_visits_count"] is None
 
 
-def test_convert_html_no_content(create_item_with_content):
-    html_content = """
-    <html lang="en">
-    <head>
-        <title>Test Article Title</title>
-    </head>
-    <body>
-    </body>
-    </html>
-    """
-    item = create_item_with_content(content=html_content)
+def test_convert_html_no_content(create_item_with_content, convert_html_no_content):
+    item = create_item_with_content(content=convert_html_no_content)
     result = transform.convert_html(item=item)
 
     assert result == {}
 
 
-def test_convert_html_uses_xpath_when_trafilatura_returns_no_content(create_item_with_content, monkeypatch):
+def test_convert_html_uses_xpath_when_trafilatura_returns_no_content(
+    create_item_with_content, convert_html_xpath_fallback, monkeypatch
+):
     monkeypatch.setattr(transform.trafilatura, "extract", lambda *_args, **_kwargs: None)
-    html_content = """
-    <html lang="en">
-    <head>
-        <title>Test Article</title>
-        <meta name="description" content="Test description.">
-        <meta name="keywords" content="test, article">
-    </head>
-    <body>
-        <header>
-            <p>Header content must not be indexed.</p>
-            <div><p>Nested header content must not be indexed either.</p></div>
-        </header>
-        <div class="page-usa-banner-wrapper">
-            <p>Banner class content must not be indexed.</p>
-            <div><p>Nested banner class content must not be indexed either.</p></div>
-        </div>
-        <h1>Test Article</h1>
-        <p><a href="/linked">Linked paragraph text</a> continues here. Keep this sentence. ### Ignore this sentence.</p>
-    </body>
-    </html>
-    """
-    item = create_item_with_content(content=html_content)
+    item = create_item_with_content(content=convert_html_xpath_fallback)
 
     result = transform.convert_html(item=item)
 
@@ -109,13 +66,7 @@ def test_convert_html_uses_xpath_when_trafilatura_returns_no_content(create_item
     assert "Ignore this sentence." not in result["content_en"]
 
 
-def test_convert_html_uses_trafilatura_content(create_item_with_content, monkeypatch):
-    html_content = """
-    <html lang="en">
-    <head><title>Test Article</title></head>
-    <body><p>XPath fallback text.</p></body>
-    </html>
-    """
+def test_convert_html_uses_trafilatura_content(create_item_with_content, monkeypatch, simple_html_page):
     calls = {}
 
     def extract(content, **kwargs):
@@ -124,17 +75,14 @@ def test_convert_html_uses_trafilatura_content(create_item_with_content, monkeyp
         return "Trafilatura extracted text. ### Ignore everything after this marker."
 
     monkeypatch.setattr(transform.trafilatura, "extract", extract)
-    item = create_item_with_content(content=html_content)
+    item = create_item_with_content(content=simple_html_page)
 
     result = transform.convert_html(item=item)
 
     assert result["content_en"] == "Trafilatura extracted text."
-    assert calls["content"] == html_content
-    assert calls["kwargs"] == {
-        "url": "https://example.com/test-article",
-        "options": transform.TRAFILATURA_OPTIONS,
-        "prune_xpath": "//*[contains(@class, 'usa-banner')]",
-    }
+    assert calls["content"] == simple_html_page
+    assert calls["kwargs"]["url"] == "https://example.com/test-article"
+    assert calls["kwargs"]["prune_xpath"] == "//*[contains(@class, 'usa-banner')]"
     options = calls["kwargs"]["options"]
     assert options.fast is True
     assert options.comments is False
@@ -149,36 +97,8 @@ def test_convert_html_uses_trafilatura_content(create_item_with_content, monkeyp
     assert options.config["DEFAULT"]["MAX_TREE_SIZE"] == "50000"
 
 
-def test_convert_html_keeps_table_text_without_pipe_delimiters(create_item_with_content):
-    html_content = """
-    <html lang="en">
-    <head>
-        <title>Budget overview</title>
-        <meta name="description" content="A summary of agency funding.">
-        <meta name="keywords" content="budget, funding">
-    </head>
-    <body>
-        <article>
-            <h1>Budget overview</h1>
-            <div class="page-usa-banner-wrapper">
-                <p>Banner class content that should not enter indexed content.</p>
-                <div><p>Nested banner class content should not enter indexed content.</p></div>
-            </div>
-            <p>This article explains how annual funding is allocated across government programs.</p>
-            <p>The table below lists each program and its funding levels for the fiscal year.</p>
-            <table>
-                <thead><tr><th>Program</th><th>Funding</th></tr></thead>
-                <tbody>
-                    <tr><td>Research</td><td>$10 million</td></tr>
-                    <tr><td>Public services</td><td>$20 million</td></tr>
-                </tbody>
-            </table>
-            <p>These funding levels support services across the country.</p>
-        </article>
-    </body>
-    </html>
-    """
-    item = create_item_with_content(content=html_content)
+def test_convert_html_keeps_table_text_without_pipe_delimiters(create_item_with_content, convert_html_table):
+    item = create_item_with_content(content=convert_html_table)
 
     result = transform.convert_html(item=item)
 
@@ -190,17 +110,8 @@ def test_convert_html_keeps_table_text_without_pipe_delimiters(create_item_with_
     assert "|" not in result["content_en"]
 
 
-def test_convert_html_no_title_or_description(create_item_with_content):
-    html_content = """
-    <html lang="en">
-    <head>
-    </head>
-    <body>
-        <p>This is the main content of the test article.</p>
-    </body>
-    </html>
-    """
-    item = create_item_with_content(content=html_content)
+def test_convert_html_no_title_or_description(create_item_with_content, convert_html_no_title_or_description):
+    item = create_item_with_content(content=convert_html_no_title_or_description)
     result = transform.convert_html(item=item)
     expected_content = "This is the main content of the test article."
     assert result is not None
@@ -209,79 +120,30 @@ def test_convert_html_no_title_or_description(create_item_with_content):
     assert result["content_en"] == expected_content
 
 
-def test_convert_html_with_meta_site_name(create_item_with_content):
-    html_content = """
-    <html lang="en">
-    <head>
-        <meta property="og:site_name" content="Example Site">
-    </head>
-    <body>
-        <h1>Test Article Title</h1>
-        <p>This is the main content.</p>
-    </body>
-    </html>
-    """
-    item = create_item_with_content(content=html_content)
+def test_convert_html_with_meta_site_name(create_item_with_content, convert_html_with_site_name):
+    item = create_item_with_content(content=convert_html_with_site_name)
     result = transform.convert_html(item=item)
     assert result is not None
     assert result["title_en"] == "Example Site"  # Uses meta_site_name
     assert "This is the main content." in result["content_en"]
 
 
-def test_convert_html_with_publish_date(create_item_with_content):
-    html_content = """
-    <html lang="en">
-    <head>
-        <meta name="date" content="2024-03-15">
-    </head>
-    <body>
-        <h1>Test Article Title</h1>
-        <p>This is the main content.</p>
-    </body>
-    </html>
-    """
-    item = create_item_with_content(content=html_content)
+def test_convert_html_with_publish_date(create_item_with_content, convert_html_with_publish_date):
+    item = create_item_with_content(content=convert_html_with_publish_date)
     result = transform.convert_html(item=item)
     assert result is not None
     assert result["updated"] is not None
 
 
-def test_convert_html_with_out_publish_date(create_item_with_content):
-    html_content = """
-    <html lang="en">
-    <head>
-        <meta name="date">
-    </head>
-    <body>
-        <h1>Test Article Title</h1>
-        <p>This is the main content.</p>
-    </body>
-    </html>
-    """
-    item = create_item_with_content(content=html_content)
+def test_convert_html_with_out_publish_date(create_item_with_content, convert_html_without_publish_date):
+    item = create_item_with_content(content=convert_html_without_publish_date)
     result = transform.convert_html(item=item)
     assert result is not None
     assert result["updated"] is None
 
 
-def test_convert_html_languages(create_item_with_content):
-    html_content = """
-        <html>
-            <head>
-                <title>Some Title</title>
-                <meta name="description" content="这是一个测试描述">
-                <meta name="language" content="zh">
-            </head>
-            <body>
-                <div>
-                    <p>
-                        労化合測断秒化任面件気子人球分向無圧。了作果批入選教済球主運私信成笑論情禁。首着場研打表阪東日善能最囲値名陣必。想必愛交備見事新演内高青録断狙。詳期斉幕善確込対危継属会提円和動会分子。中常特処秘局創企真刊葉戸獲人師。前場明持二本聞通調写何観。薫大本設紋証済球取縮不園。辺案惑報湖買含応給奥専申琴真集情月続。
-                    </p>
-                </div>
-            </body>
-        </html>
-    """
-    item = create_item_with_content(content=html_content, url="https://example.cn/article", lang="zh")
+def test_convert_html_languages(create_item_with_content, convert_html_languages):
+    item = create_item_with_content(content=convert_html_languages, url="https://example.cn/article", lang="zh")
     result = transform.convert_html(item=item)
 
     assert result is not None

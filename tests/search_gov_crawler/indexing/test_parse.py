@@ -20,8 +20,8 @@ from search_gov_crawler.indexing.parse import (
 )
 
 
-def test_convert_html_scrapy(test_scrapy_html_1):
-    result = convert_html_scrapy(test_scrapy_html_1)
+def test_convert_html_scrapy(simple_html_page):
+    result = convert_html_scrapy(simple_html_page)
 
     assert isinstance(result, dict)
     assert "content" in result
@@ -30,8 +30,8 @@ def test_convert_html_scrapy(test_scrapy_html_1):
     assert "language" in result
 
 
-def test_extract_article_content(test_scrapy_html_1):
-    selector = Selector(text=test_scrapy_html_1)
+def test_extract_article_content(simple_html_page):
+    selector = Selector(text=simple_html_page)
     content = extract_article_content(selector)
 
     assert isinstance(content, str)
@@ -40,70 +40,32 @@ def test_extract_article_content(test_scrapy_html_1):
     assert "<style>" not in content
 
 
-def test_extract_article_content_includes_links_in_paragraphs():
-    html = """
-    <html>
-        <body>
-            <p>
-                <a href="/article">Linked text</a> continues the paragraph.
-            </p>
-            <p>Text before <a href="/other">linked text</a> text after.</p>
-            <a href="/outside">excluded outside link</a>
-        </body>
-    </html>
-    """
-    content = extract_article_content(Selector(text=html))
+def test_extract_article_content_includes_links_in_paragraphs(linked_paragraph_html):
+    content = extract_article_content(Selector(text=linked_paragraph_html))
 
     assert content == ("Linked text continues the paragraph. Text before linked text text after. excluded outside link")
 
 
-def test_extract_article_content_uses_main_and_excludes_page_chrome():
-    html = """
-    <html>
-        <body>
-            <nav>Site navigation</nav>
-            <main>
-                <h1>Article title</h1>
-                <p><a href="/article">Linked article text</a> continues here.</p>
-                <footer>Article footer</footer>
-            </main>
-            <div role="navigation">More navigation</div>
-            <footer>Site footer</footer>
-        </body>
-    </html>
-    """
-
-    content = extract_article_content(Selector(text=html))
+def test_extract_article_content_uses_main_and_excludes_page_chrome(main_content_html):
+    content = extract_article_content(Selector(text=main_content_html))
 
     assert content == "Article title Linked article text continues here."
 
 
-def test_extract_article_content_excludes_page_chrome_without_main():
-    html = """
-    <html>
-        <body>
-            <header>Site header</header>
-            <nav>Site navigation</nav>
-            <p>Body article text.</p>
-            <p><a href="/article">Linked article text</a> continues here.</p>
-            <footer>Site footer</footer>
-        </body>
-    </html>
-    """
-
-    content = extract_article_content(Selector(text=html))
+def test_extract_article_content_excludes_page_chrome_without_main(body_content_html):
+    content = extract_article_content(Selector(text=body_content_html))
 
     assert content == "Body article text. Linked article text continues here."
 
 
-def test_extract_article_content_no_body(monkeypatch, test_scrapy_html_1):
+def test_extract_article_content_no_body(monkeypatch, simple_html_page):
     monkeypatch.setattr(Selector, "css", lambda *_args, **_kwargs: None)
-    selector = Selector(text=test_scrapy_html_1)
+    selector = Selector(text=simple_html_page)
     assert extract_article_content(selector) == ""
 
 
-def test_get_html_meta(test_scrapy_html_2):
-    selector = Selector(text=test_scrapy_html_2)
+def test_get_html_meta(metadata_only_html):
+    selector = Selector(text=metadata_only_html)
     meta_values = get_html_meta(selector, ["description", "keywords", "og:title"])
 
     assert isinstance(meta_values, dict)
