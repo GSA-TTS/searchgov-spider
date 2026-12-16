@@ -46,17 +46,16 @@ class DomainSpider(CrawlSpider):
     - `output_target="opensearch"`
 
     CLI Usage
-    - ```scrapy crawl domain_spider```
     - ```scrapy crawl domain_spider \
-             -a allowed_domains=test-1.example.com,test-2.example.com \
-             -a start_urls=http://test-1.example.com/,https://test-2.example.com/ \
-             -a output_target=csv```
+             -a allowed_domains=test-1.example.com,test-2.example.com\
+             -a start_urls=http://test-1.example.com/,https://test-2.example.com/```
+
     - ```scrapy crawl domain_spider \
              -a allow_query_string=true \
              -a allowed_domains=test-4.example.com \
              -a deny_paths=/tricky/path/,/another/tricky/path/ \
              -a start_urls=http://test-4.example.com/
-             -a output_target=opensearch```
+             -a output_target=csv```
     """
 
     name: str = "domain_spider"

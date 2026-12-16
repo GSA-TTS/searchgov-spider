@@ -23,6 +23,15 @@ def search_gov_default(obj) -> dict | None:
                 "max_results": getattr(obj, "freshness_index", None),
             }
 
+        if obj.name == "sitemap_spider":
+            return {
+                "name": obj.name,
+                "sitemap_domains": getattr(obj, "sitemap_domains", None),
+                "output_target": getattr(obj, "output_target", None),
+                "handle_javascript": getattr(obj, "handle_javascript", None),
+                "sitemap_urls": getattr(obj, "_sitemap_urls", None),
+            }
+
         return {
             "name": obj.name,
             "spider_id": getattr(obj, "spider_id", None),
@@ -151,7 +160,7 @@ class JsonLogging:
                 getattr(spider, "allowed_domains_strict", None),
                 SITEMAP_START_URLS if getattr(spider, "_sitemap_url", None) else ",".join(spider.start_urls),
                 getattr(spider, "output_target", None),
-                spider.settings.getint("DEPTH_LIMIT", None),
+                spider.settings.getint("DEPTH_LIMIT") if spider.settings.getint("DEPTH_LIMIT") > 0 else None,
                 getattr(spider, "_allow_paths", None),
                 getattr(spider, "_deny_paths", None),
                 getattr(spider, "_sitemap_url", None),
@@ -163,6 +172,18 @@ class JsonLogging:
                 getattr(spider, "freshness_index", None),
                 getattr(spider, "query", None),
                 getattr(spider, "max_results", None),
+            )
+        elif spider.name == "sitemap_spider":
+            spider.logger.info(
+                (
+                    "Starting spider %s with following args: sitemap_domains=%s output_target=%s "
+                    "handle_javascript=%s sitemap_urls=%s"
+                ),
+                spider.name,
+                ",".join(getattr(spider, "sitemap_domains", [])),
+                getattr(spider, "output_target", None),
+                getattr(spider, "handle_javascript", None),
+                ",".join(getattr(spider, "_sitemap_urls", [])),
             )
         else:
             spider.logger.info("Starting spider %s", spider.name)
