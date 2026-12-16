@@ -32,7 +32,6 @@ SCHEDULER_KEY_ORPHAN_AGE = 604800  # one week in seconds
 # See https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 SPIDER_MIDDLEWARES = {
     "scrapy.spidermiddlewares.start.StartSpiderMiddleware": 0,
-    "search_gov_spiders.middlewares.SearchGovSpidersSpiderMiddleware": 543,
 }
 
 # Enable or disable downloader middlewares
