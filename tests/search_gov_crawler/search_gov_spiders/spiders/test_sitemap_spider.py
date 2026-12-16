@@ -137,13 +137,7 @@ PROJECT_SETTINGS_TEST_CASES = [
     ("SCHEDULER_QUEUE_CLASS", "search_gov_spiders.job_state.queue.SearchGovSpiderFifoQueue"),
     ("SCHEDULER_DUPEFILTER_KEY", "spider.%(spider)s.dupefilter"),
     ("SCHEDULER_KEY_ORPHAN_AGE", 604800),
-    (
-        "SPIDER_MIDDLEWARES",
-        {
-            "scrapy.spidermiddlewares.start.StartSpiderMiddleware": 0,
-            "search_gov_spiders.middlewares.SearchGovSpidersSpiderMiddleware": 543,
-        },
-    ),
+    ("SPIDER_MIDDLEWARES", {"scrapy.spidermiddlewares.start.StartSpiderMiddleware": 0}),
     (
         "DOWNLOADER_MIDDLEWARES",
         {
