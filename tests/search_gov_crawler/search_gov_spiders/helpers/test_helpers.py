@@ -134,6 +134,22 @@ def test_get_response_header(mocker):
     assert header == "test_value"
 
 
+def test_get_response_header_use_request(mocker):
+    response = mocker.Mock()
+    response.request.headers.get.side_effect = [None, bytes("test_value", "utf-8")]
+    header = ds_helpers.get_response_header(response, "Test-Header", use_request=True)
+    assert response.headers.get.call_count == 0
+    assert response.request.headers.get.call_count == 2
+    assert header == "test_value"
+
+
+def test_get_response_header_use_request_no_request(mocker):
+    response = mocker.Mock()
+    response.request = None
+    header = ds_helpers.get_response_header(response, "Test-Header", use_request=True)
+    assert header is None
+
+
 @pytest.mark.parametrize(("content_language", "result"), [("en-US", "en"), (None, None)])
 def test_get_response_language_code(mocker, content_language, result):
     mock_get_response_header = mocker.patch(
@@ -178,6 +194,19 @@ def test_force_bool(value, expected):
     assert ds_helpers.force_bool(value) is expected
 
 
+@pytest.fixture
+def mock_visits_lookup(mocker):
+    mocker.patch("search_gov_crawler.search_gov_spiders.helpers.domain_spider.init_redis_client")
+    mock_avg_daily_vists = mocker.patch(
+        "search_gov_crawler.search_gov_spiders.helpers.domain_spider.get_avg_daily_visits_by_domain",
+    )
+    mock_avg_daily_vists.side_effect = [
+        {"test1.example.com": 100, "example.com": 200},
+        {"test1.example2.com": 100, "example2.com": 200},
+        {"subtest.test1.example.com": 100, "test1.example.com": 200},
+    ]
+
+
 GET_DOMAIN_VISITS_TEST_CASES = [
     (["example.com"], {"test1.example.com": 100, "example.com": 200}),
     (
@@ -198,22 +227,30 @@ GET_DOMAIN_VISITS_TEST_CASES = [
 ]
 
 
+@pytest.mark.usefixtures("mock_visits_lookup")
 @pytest.mark.parametrize(("allowed_domains", "expected_domain_visits"), GET_DOMAIN_VISITS_TEST_CASES)
-def test_get_domain_visits(mocker, allowed_domains, expected_domain_visits):
+def test_get_domain_visits(allowed_domains, expected_domain_visits):
     spider = Spider(
         name="test_spider",
         allowed_domains=allowed_domains,
         start_urls=["https://www.example.com"],
     )
-
-    mocker.patch("search_gov_crawler.search_gov_spiders.helpers.domain_spider.init_redis_client")
-    mock_avg_daily_vists = mocker.patch(
-        "search_gov_crawler.search_gov_spiders.helpers.domain_spider.get_avg_daily_visits_by_domain",
-    )
-    mock_avg_daily_vists.side_effect = [
-        {"test1.example.com": 100, "example.com": 200},
-        {"test1.example2.com": 100, "example2.com": 200},
-        {"subtest.test1.example.com": 100, "test1.example.com": 200},
-    ]
-
     assert ds_helpers.get_domain_visits(spider) == expected_domain_visits
+
+
+@pytest.mark.usefixtures("mock_visits_lookup")
+def test_get_domain_visits_domain_attr():
+    spider = Spider(
+        name="test_spider",
+        some_other_domains=["example.com"],
+        start_urls=["https://www.example.com"],
+    )
+
+    assert ds_helpers.get_domain_visits(spider, "some_other_domains") == {"test1.example.com": 100, "example.com": 200}
+
+
+@pytest.mark.parametrize(("resource_type", "should_abort"), [("7z", True), ("html", False)])
+def test_should_abort_playwright_request(mocker, resource_type, should_abort):
+    mock_request = mocker.Mock()
+    mock_request.resource_type = resource_type
+    assert ds_helpers.should_abort_playwright_request(mock_request) is should_abort

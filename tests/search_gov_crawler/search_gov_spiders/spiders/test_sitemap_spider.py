@@ -1,0 +1,171 @@
+import pytest
+from scrapy import Request
+from scrapy.http import Response
+
+import search_gov_crawler.search_gov_spiders.helpers.domain_spider as helpers
+from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
+from search_gov_crawler.search_gov_spiders.spiders import SITEMAP_LOCATIONS
+from search_gov_crawler.search_gov_spiders.spiders.sitemap_spider import SearchgovSitemapSpider
+
+
+@pytest.fixture
+def required_sitemap_spider_kwargs():
+    return {"sitemap_domains": "www.example.gov"}
+
+
+@pytest.fixture
+def create_sitemap_spider(mocker, required_sitemap_spider_kwargs):
+    def _sitemap_spider(test_kwargs: dict | None = None):
+        mock_domain_visits = mocker.patch(
+            "search_gov_crawler.search_gov_spiders.helpers.domain_spider.get_domain_visits"
+        )
+        mock_domain_visits.return_value = {}
+        spider_kwargs = required_sitemap_spider_kwargs | (test_kwargs or {})
+        sitemap_spider = SearchgovSitemapSpider(**spider_kwargs)
+        sitemap_spider.crawler = mocker.MagicMock()
+
+        return sitemap_spider
+
+    return _sitemap_spider
+
+
+@pytest.fixture
+def base_sitemap_spider(create_sitemap_spider):
+    return create_sitemap_spider()
+
+
+@pytest.mark.parametrize(
+    ("spider_kwargs", "additional_sitemaps"),
+    [
+        ({}, 1),
+        ({"sitemap_urls": ["https://www.example.gov/sitemap.xml", "https://www.example.gov/custom-sitemap.xml"]}, 2),
+        ({"sitemap_domains": "www.example.gov,www.example-two.gov"}, len(SITEMAP_LOCATIONS) + 2),
+    ],
+    ids=["no input, expect robots.txt", "one new, one duplicate", "multiple sitemap domains, double urls"],
+)
+def test_sitemap_spider_sitemap_urls(create_sitemap_spider, spider_kwargs, additional_sitemaps):
+    sitemap_spider = create_sitemap_spider(spider_kwargs)
+    assert len(sitemap_spider.sitemap_urls) == len(SITEMAP_LOCATIONS) + additional_sitemaps
+
+
+def test_sitemap_spider_parse(mocker, base_sitemap_spider):
+    mock_get_content_type = mocker.patch(
+        "search_gov_crawler.search_gov_spiders.helpers.domain_spider.get_simple_content_type"
+    )
+    mock_get_content_type.return_value = "text/html"
+
+    mock_get_download_milliseconds = mocker.patch(
+        "search_gov_crawler.search_gov_spiders.helpers.domain_spider.get_download_milliseconds"
+    )
+    mock_get_download_milliseconds.return_value = 100
+
+    mock_get_response_language_code = mocker.patch(
+        "search_gov_crawler.search_gov_spiders.helpers.domain_spider.get_response_language_code"
+    )
+    mock_get_response_language_code.return_value = "en"
+
+    request = Request(url="https://www.example.gov/home/", headers={"Referer": "https://www.example.gov/sitemap.xml"})
+    response = Response(
+        url="https://www.example.gov/home/",
+        body=b"This is a website! can you believe it??",
+        status=200,
+        request=request,
+    )
+
+    item = next(base_sitemap_spider.parse(response))
+    assert isinstance(item, SearchGovSpidersItem)
+    assert dict(item) == {
+        "content_type": "text/html",
+        "creator": "manual_run",
+        "crawl_depth": 1,
+        "download_milliseconds": 100,
+        "output_target": "opensearch",
+        "response_bytes": b"This is a website! can you believe it??",
+        "response_language": "en",
+        "source_url": "https://www.example.gov/sitemap.xml",
+        "url": "https://www.example.gov/home/",
+    }
+
+
+@pytest.fixture
+def sitemap_spider_from_crawler(mocker, project_settings, required_sitemap_spider_kwargs):
+    mock_domain_visits = mocker.patch("search_gov_crawler.search_gov_spiders.helpers.domain_spider.get_domain_visits")
+    mock_domain_visits.return_value = {}
+
+    mock_crawler = mocker.MagicMock()
+    mock_crawler.settings = project_settings
+
+    sitemap_spider_kwargs = required_sitemap_spider_kwargs | {"handle_javascript": True}
+    return SearchgovSitemapSpider.from_crawler(crawler=mock_crawler, **sitemap_spider_kwargs)
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [
+        ("PLAYWRIGHT_ABORT_REQUEST", helpers.should_abort_playwright_request),
+        ("PLAYWRIGHT_BROWSER_TYPE", "chromium"),
+        ("PLAYWRIGHT_LAUNCH_OPTIONS", {"headless": True}),
+        (
+            "DOWNLOAD_HANDLERS",
+            {
+                "http": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
+                "https": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
+            },
+        ),
+    ],
+)
+def test_sitemap_spider_from_crawler(sitemap_spider_from_crawler, setting, value):
+    assert sitemap_spider_from_crawler.settings.get(setting) == value
+
+
+@pytest.fixture
+def sitemap_spider_settings(project_settings):
+    SearchgovSitemapSpider.update_settings(settings=project_settings)
+    return project_settings
+
+
+PROJECT_SETTINGS_TEST_CASES = [
+    ("CONCURRENT_REQUESTS", 1),
+    ("CONCURRENT_REQUESTS_PER_DOMAIN", 1),
+    ("DOWNLOAD_DELAY", 1),
+    ("ROBOTSTXT_OBEY", True),
+    ("SCHEDULER_PRIORITY_QUEUE", "scrapy.pqueues.DownloaderAwarePriorityQueue"),
+    ("DUPEFILTER_CLASS", "search_gov_spiders.job_state.dupefilter.SearchGovSpiderRedisDupeFilter"),
+    ("SCHEDULER", "search_gov_spiders.job_state.scheduler.SearchGovSpiderRedisScheduler"),
+    ("SCHEDULER_PERSIST", True),
+    ("SCHEDULER_QUEUE_KEY", "spider.%(spider)s.requests"),
+    ("SCHEDULER_QUEUE_CLASS", "search_gov_spiders.job_state.queue.SearchGovSpiderFifoQueue"),
+    ("SCHEDULER_DUPEFILTER_KEY", "spider.%(spider)s.dupefilter"),
+    ("SCHEDULER_KEY_ORPHAN_AGE", 604800),
+    ("SPIDER_MIDDLEWARES", {"scrapy.spidermiddlewares.start.StartSpiderMiddleware": 0}),
+    (
+        "DOWNLOADER_MIDDLEWARES",
+        {
+            "scrapy.downloadermiddlewares.offsite.OffsiteMiddleware": None,
+            "search_gov_spiders.middlewares.SearchGovSitemapRequestMiddleware": 100,
+        },
+    ),
+    (
+        "EXTENSIONS",
+        {
+            "search_gov_spiders.extensions.json_logging.JsonLogging": -1,
+            "search_gov_spiders.extensions.scheduler_queue.RedisSchedulerQueue": 500,
+        },
+    ),
+    (
+        "ITEM_PIPELINES",
+        {
+            "search_gov_spiders.pipelines.pipelines.DeDeuplicatorPipeline": 100,
+            "search_gov_spiders.pipelines.pipelines.SearchGovSpidersPipeline": 200,
+        },
+    ),
+    ("REDIS_HOST", "localhost"),
+    ("REDIS_PORT", 6379),
+    ("REDIS_DB", 1),
+    ("REDIS_PARAMS", {}),
+]
+
+
+@pytest.mark.parametrize(("setting", "value"), PROJECT_SETTINGS_TEST_CASES)
+def test_sitemap_spider_update_settings(sitemap_spider_settings, setting, value):
+    assert sitemap_spider_settings.get(setting) == value

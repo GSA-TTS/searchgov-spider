@@ -44,9 +44,9 @@ When starting a spider process, we need to ensure that the logs are captured and
 nohup "command" >> /var/log/scrapy_scheduler.log 2>&1 &
 ```
 
-For example, to kick of a manual benchmark run for the `usa.gov` domain with an output target of `endpoint` you would run:
+For example, to kick of a manual benchmark run for the `usa.gov` domain using the default output target (opensearch):
 ```bash
-nohup python search_gov_crawler/benchmark.py -d usa.gov -u https://www.usa.gov/ -o endpoint >> /var/log/scrapy_scheduler.log 2>&1 &
+nohup python search_gov_crawler/benchmark.py -d usa.gov -u https://www.usa.gov/ >> /var/log/scrapy_scheduler.log 2>&1 &
 ```
 
 ### Resolution

@@ -183,10 +183,26 @@ class SearchGovSpidersDownloaderMiddleware:
     middleware does not modify the passed objects.
     """
 
-    def process_request(self, request: Request) -> None:  # noqa: ARG002
+    @staticmethod
+    def _has_repeating_path_segments(path: str) -> bool:
+        """Return whether path segments contain a repeated consecutive sequence."""
+        segments = [segment for segment in path.split("/") if segment]
+
+        for start in range(len(segments)):
+            for width in range(1, (len(segments) - start) // 2 + 1):
+                first = segments[start : start + width]
+                second = segments[start + width : start + 2 * width]
+                if first == second and not (
+                    width == 1 and len(first[0]) == 2 and first[0].isdigit()  # noqa: PLR2004
+                ):
+                    return True
+
+        return False
+
+    def process_request(self, request: Request) -> None:
         """
         Called for each request that goes through the downloader middleware.  Ignore
-        requests that contain query params except if the spider specifically allows it.
+        requests whose paths contain repeating consecutive directory segments.
 
         Must either:
           - return None: continue processing this request
@@ -195,7 +211,9 @@ class SearchGovSpidersDownloaderMiddleware:
           - or raise IgnoreRequest: process_exception() methods of installed
             downloader middleware will be called
         """
-        return
+        if self._has_repeating_path_segments(urlparse(request.url).path):
+            msg = f"URL contains repeating path segments: {request.url}"
+            raise IgnoreRequest(msg)
 
     def process_response(self, request: Request, response: Response) -> Response:  # noqa: ARG002
         """
@@ -276,3 +294,15 @@ class FreshnessSpiderDownloaderMiddleware(BaseSpiderMiddleware):
         )
         response.meta["exception"] = exception
         return response
+
+
+class SearchGovSitemapRequestMiddleware(BaseSpiderMiddleware):
+    """
+    Use this to set meta values for sitemap spider until scrapy is upgraded to
+    version 2.20 when we can use the `sitemap_request` function.
+    """
+
+    def process_request(self, request: Request) -> None:
+        """Set meta to enable javascript"""
+        if self.crawler.spider.handle_javascript:
+            request.meta["playwright"] = True
