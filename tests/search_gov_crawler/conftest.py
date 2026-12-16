@@ -19,6 +19,12 @@ def domain_spider_settings(project_settings):
 
 
 @pytest.fixture
+def sitemap_spider_settings(project_settings):
+    project_settings.setmodule("search_gov_crawler.search_gov_spiders.settings.sitemap_spider")
+    return project_settings
+
+
+@pytest.fixture
 def default_searchgov_settings(mocker, monkeypatch):
     mocker.patch.dict(os.environ, clear=True)
     monkeypatch.setitem(SearchgovSettings.model_config, "env_file", "")

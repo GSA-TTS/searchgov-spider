@@ -55,14 +55,11 @@ Make sure to follow [Quick Start](../README.md#quick-start) steps, before runnin
 2. Run a scrapy crawl command
 
 ```bash
+# post documents to opensearch (default for output_target)
+scrapy crawl domain_spider -a allowed_domains=www.gsa.gov -a start_urls=https://www.gsa.gov/
+
 # write URLs to a CSV
 scrapy crawl domain_spider -a allowed_domains=www.gsa.gov -a start_urls=https://www.gsa.gov/ -a output_target=csv
-
-# post URLs to the searchgov crawler endpoint
-scrapy crawl domain_spider -a allowed_domains=www.gsa.gov -a start_urls=https://www.gsa.gov/ -a output_target=endpoint
-
-# post documents to opensearch
-scrapy crawl domain_spider -a allowed_domains=www.gsa.gov -a start_urls=https://www.gsa.gov/ -a output_target=opensearch
 ```
 
 ### Option 2: Benchmark Command Line

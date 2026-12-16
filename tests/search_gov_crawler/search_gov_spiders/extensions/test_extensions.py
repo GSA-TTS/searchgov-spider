@@ -273,6 +273,25 @@ def test_extension_freshness_spider_opened(caplog, project_settings):
         ) in caplog.messages
 
 
+def test_extension_sitemap_spider_opened(caplog, project_settings):
+    spider = Spider(
+        name="sitemap_spider",
+        sitemap_domains=["www.example.gov"],
+        output_target="csv",
+        handle_javascript=False,
+        sitemap_urls=[],
+        settings=project_settings,
+    )
+    extension = JsonLogging(log_level=logging.INFO)
+
+    with caplog.at_level(logging.INFO):
+        extension.spider_opened(spider)
+        assert (
+            "Starting spider sitemap_spider with following args: sitemap_domains=www.example.gov output_target=csv "
+            "handle_javascript=False sitemap_urls="
+        ) in caplog.messages
+
+
 def test_extension_spider_opened(caplog, project_settings):
     spider = Spider(name="test_spider", settings=project_settings)
     extension = JsonLogging(log_level=logging.INFO)

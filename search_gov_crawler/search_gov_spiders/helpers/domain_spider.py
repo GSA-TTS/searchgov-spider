@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from playwright.async_api import Request
 from scrapy.http.response import Response
 
 from search_gov_crawler.dap.datastore import get_avg_daily_visits_by_domain
@@ -67,7 +68,6 @@ OPENSEARCH_ALLOWED_CONTENT_TYPE = [
 
 ALLOWED_CONTENT_TYPE_OUTPUT_MAP = {
     "csv": ALLOWED_CONTENT_TYPE,
-    "endpoint": ALLOWED_CONTENT_TYPE,
     "opensearch": OPENSEARCH_ALLOWED_CONTENT_TYPE,
 }
 
@@ -95,12 +95,14 @@ def split_allowed_domains(allowed_domains: str) -> list[str]:
     return host_only_domains
 
 
-def get_response_header(response: Response, header_name: str) -> str | None:
-    """Check response for header value and retrun if found"""
+def get_response_header(response: Response, header_name: str, *, use_request: bool = False) -> str | None:
+    """Check response or response's request for header value and return if found"""
 
-    header_value = response.headers.get(header_name)
+    headers_location = (response.request.headers if response.request else {}) if use_request else response.headers
+
+    header_value = headers_location.get(header_name)
     if not header_value:
-        header_value = response.headers.get(header_name.lower())
+        header_value = headers_location.get(header_name.lower())
 
     return header_value.decode() if header_value else None
 
@@ -228,18 +230,25 @@ def force_bool(value: Any) -> bool:
     return str(value).lower() == "true"
 
 
-def get_domain_visits(spider: SearchGovDomainSpider) -> dict:
+def get_domain_visits(spider: SearchGovDomainSpider, domain_attr: str = "allowed_domains") -> dict:
     """
-    For all allowed domains, query redis and aggregate results for later use.
+    For all spider domains, query redis and aggregate results for later use.  Allow modification of
+    spider domain attribute for ease of reuse.
     Normalize domains by lowercasing and removing "www." prefix to match how they are stored in redis.
     """
 
     domain_visits = {}
     redis = init_redis_client(db=2)
 
-    for allowed_domain in spider.allowed_domains:
-        if normalized_domain := normalize_domain_for_dap_lookup(allowed_domain):
+    for domain in getattr(spider, domain_attr):
+        if normalized_domain := normalize_domain_for_dap_lookup(domain):
             domain_visits.update(get_avg_daily_visits_by_domain(redis=redis, domain=normalized_domain, days_back=7))
 
     spider.logger.info("Retrieved %d DAP daily visit domain records for spider", len(domain_visits))
     return domain_visits
+
+
+def should_abort_playwright_request(request: Request):
+    """Helper function to tell playwright if it should process requests based on resource type"""
+
+    return request.resource_type in FILTER_EXTENSIONS

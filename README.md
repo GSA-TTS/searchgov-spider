@@ -40,10 +40,11 @@ We currently run python 3.12. The spider is based on the open source [scrapy](ht
 │   │   │   ├── domain_spider.py
 │   │   │   └── freshness_spider.py
 │   │   ├── sitemaps                # code related to indexing based on sitemap data
-│   │   ├── spiders                 # Scrapy spider implementations
-│   │   │   ├── domain_spider.py    # for HTML pages
-│   │   │   ├── domain_spider_js.py # for JS pages
-│   │   │   └── freshness_spider.py
+│   │   ├── spiders                 # all search_gov_spider spiders
+│   │   │   ├── domain_spider.py    # for html pages
+│   │   │   ├── domain_spider_js.py # for js pages
+│   │   │   ├── freshness_spider.py # for keeping search results up to date
+│   │   │   ├── sitemap_spider.py   # for sitemaps
 │   │   ├── items.py                # defines individual output of scrapes
 │   │   ├── middlewares.py          # custom middleware code
 │   │   └── monitors.py             # custom spidermon monitors

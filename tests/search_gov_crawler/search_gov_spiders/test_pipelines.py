@@ -17,25 +17,36 @@ from search_gov_crawler.search_gov_spiders.pipelines.freshness_pipeline import F
 from search_gov_crawler.search_gov_spiders.pipelines.pipelines import DeDeuplicatorPipeline, SearchGovSpidersPipeline
 
 
-@pytest.fixture(name="intsall_reactor", autouse=True)
-def fixture_install_reactor():
+@pytest.fixture(autouse=True)
+def intsall_reactor():
     install_reactor("twisted.internet.asyncioreactor.AsyncioSelectorReactor")
 
 
-@pytest.fixture(name="sample_item")
-def fixture_sample_item():
+@pytest.fixture
+def sample_item() -> SearchGovSpidersItem:
     """Fixture for a valid sample item."""
-    return {"url": "http://example.com"}
+    item = SearchGovSpidersItem()
+    item["url"] = "http://example.com"
+    return item
 
 
-@pytest.fixture(name="invalid_item")
-def fixture_invalid_item():
+@pytest.fixture
+def sample_item_csv() -> SearchGovSpidersItem:
+    """Fixture for a sample item with a URL."""
+    item = SearchGovSpidersItem()
+    item["url"] = "http://example.com"
+    item["output_target"] = "csv"
+    return item
+
+
+@pytest.fixture
+def invalid_item():
     """Fixture for an invalid item with no URL."""
     return {}
 
 
-@pytest.fixture(name="sample_crawler")
-def fixture_sample_crawler(mocker) -> Crawler:
+@pytest.fixture
+def sample_crawler(mocker) -> Crawler:
     """Fixture for a mock crawlerwith a logger."""
     crawler = get_crawler(Spider)
     spider = Spider.from_crawler(
@@ -45,15 +56,14 @@ def fixture_sample_crawler(mocker) -> Crawler:
     return crawler
 
 
-@pytest.fixture(name="spiders_pipeline")
-def fixture_spiders_pipeline(monkeypatch, sample_crawler) -> SearchGovSpidersPipeline:
+@pytest.fixture
+def spiders_pipeline(sample_crawler) -> SearchGovSpidersPipeline:
     """Fixture for SearchGovSpidersPipeline"""
-    monkeypatch.setenv("SPIDER_URLS_API", "https://mockapi.com")
     return SearchGovSpidersPipeline.from_crawler(sample_crawler)
 
 
-@pytest.fixture(name="deduplicator_pipeline")
-def fixture_deduplicator_pipeline(sample_crawler) -> DeDeuplicatorPipeline:
+@pytest.fixture
+def deduplicator_pipeline(sample_crawler) -> DeDeuplicatorPipeline:
     """Fixture for DeDeuplicatorPipeline with clean state."""
     return DeDeuplicatorPipeline.from_crawler(sample_crawler)
 
@@ -67,15 +77,16 @@ def test_spiders_pipeline_missing_url_in_item(spiders_pipeline, invalid_item):
         spiders_pipeline.process_item(invalid_item)
 
 
-def test_spiders_pipeline_invalid_output_target(spiders_pipeline, sample_item):
-    sample_item["output_target"] = "never-never land"
+@pytest.mark.parametrize("target_value", ["never-never land", "endpoint"])
+def test_spiders_pipeline_invalid_output_target(spiders_pipeline, sample_item, target_value):
+    sample_item["output_target"] = target_value
     with pytest.raises(DropItem, match="Not a valid output_target:"):
         spiders_pipeline.process_item(sample_item)
 
 
 @pytest.mark.parametrize(
     ("output_target", "process_method"),
-    [("csv", "_process_file_item"), ("opensearch", "_process_opensearch_item"), ("endpoint", "_process_api_item")],
+    [("csv", "_process_file_item"), ("opensearch", "_process_opensearch_item")],
 )
 def test_spiders_pipeline_valid_output(spiders_pipeline, mocker, output_target, process_method, sample_item):
     mock_process_item = mocker.patch(
@@ -84,6 +95,20 @@ def test_spiders_pipeline_valid_output(spiders_pipeline, mocker, output_target, 
     sample_item["output_target"] = output_target
     spiders_pipeline.process_item(sample_item)
     mock_process_item.assert_called_once()
+
+
+@pytest.mark.parametrize(("file_size", "file_number"), [(10, 1), (SearchGovSpidersPipeline.MAX_OUTPUT_FILE_SIZE, 2)])
+def test_spiders_pipeline_process_file_item(mocker, spiders_pipeline, sample_item_csv, file_size, file_number):
+    mocker.patch.object(SearchGovSpidersPipeline, "_file_size", return_value=file_size)
+    mock_open = mocker.patch("pathlib.Path.open", mocker.mock_open())
+
+    spiders_pipeline.process_item(sample_item_csv)
+
+    mock_open.assert_called_once()
+    ctx_mgr = mock_open()
+    ctx_mgr.write.assert_called_once()
+    ctx_mgr.flush.assert_called_once()
+    assert spiders_pipeline.file_number == file_number
 
 
 def test_spiders_pipeline_get_opensearch_client(mocker, spiders_pipeline):
@@ -144,12 +169,12 @@ def test_spiders_pipeline_conversion_failure(caplog, mocker, spiders_pipeline, s
         spiders_pipeline._process_opensearch_item(sample_item)
 
     failed_msg = (
-        "Failed to convert item "
-        "{'url': 'http://example.com', 'response_bytes': 'you call these bytes??!?!', 'content_type': 'text/html'}"
+        "Failed to convert item Item(content_type=text/html, crawl_depth=None, creator=None, download_milliseconds="
+        "None, output_target=None, response_language=None, source_url=None, url=http://example.com)"
     )
     no_doc_msg = (
-        "No document generated for item "
-        "{'url': 'http://example.com', 'response_bytes': 'you call these bytes??!?!', 'content_type': 'text/html'}"
+        "No document generated for item Item(content_type=text/html, crawl_depth=None, creator=None, "
+        "download_milliseconds=None, output_target=None, response_language=None, source_url=None, url=http://example.com)"
     )
     assert failed_msg in caplog.messages
     assert no_doc_msg in caplog.messages
@@ -182,6 +207,30 @@ def test_spiders_pipeline_opensearch_error(mocker, spiders_pipeline, sample_item
 
     with pytest.raises(DropItem, match="Failed to add item to Opensearch batch"):
         spiders_pipeline._process_opensearch_item(sample_item)
+
+
+def test_spiders_pipeline_safe_del(spiders_pipeline):
+    item = SearchGovSpidersItem()
+    item["content_type"] = "application/pdf"
+    item["crawl_depth"] = 3
+    item["creator"] = "Joe Cool"
+    item["download_milliseconds"] = 100
+    item["output_target"] = "csv"
+    item["response_bytes"] = b"this is some bytes"
+    item["response_language"] = "en"
+    item["source_url"] = "http://www.example.com/"
+    item["url"] = "http://www.example.com/test"
+
+    spiders_pipeline._safe_del(
+        item, "output_target", "response_bytes", "response_language", "content_type", "not_a_key"
+    )
+    assert dict(item) == {
+        "crawl_depth": 3,
+        "creator": "Joe Cool",
+        "download_milliseconds": 100,
+        "source_url": "http://www.example.com/",
+        "url": "http://www.example.com/test",
+    }
 
 
 def test_spiders_pipeline_close_spider(mocker, spiders_pipeline):
@@ -276,8 +325,8 @@ def test_deduplicator_pipeline(deduplicator_pipeline, items, urls_seen_length):
     assert len(deduplicator_pipeline.urls_seen) == urls_seen_length
 
 
-@pytest.fixture(name="freshness_spider_pipeline")
-def fixture_freshness_spider_pipeline(mocker, sample_crawler) -> FreshnessSpiderPipeline:
+@pytest.fixture
+def freshness_spider_pipeline(mocker, sample_crawler) -> FreshnessSpiderPipeline:
     mocker.patch("search_gov_crawler.search_gov_spiders.pipelines.freshness_pipeline.SearchGovOpensearch")
     return FreshnessSpiderPipeline.from_crawler(sample_crawler)
 
@@ -298,8 +347,8 @@ def test_freshness_spider_pipeline_open_spider_index_already_exists(freshness_sp
     freshness_spider_pipeline.opensearch.create_index.assert_not_called()
 
 
-@pytest.fixture(name="freshness_spider_item")
-def fixture_freshness_spider_item() -> FreshnessSpiderItem:
+@pytest.fixture
+def freshness_spider_item() -> FreshnessSpiderItem:
     return FreshnessSpiderItem(
         checked_at=datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC),
         result="success",
