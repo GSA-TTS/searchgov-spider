@@ -1,7 +1,6 @@
 local crawlSites = import '../../search_gov_crawler/domains/crawl-sites.jsonnet';
 
 {
-  // Create a mock domain
   local mockDomain = {
     name: 'Crawl Sites Test',
     config: {
@@ -20,11 +19,7 @@ local crawlSites = import '../../search_gov_crawler/domains/crawl-sites.jsonnet'
       lower_environments: ['production', 'staging', 'development'],
     },
   },
-
-  // Call the CrawlSite function with the mock domain
   local result = crawlSites.CrawlSite(mockDomain),
-
-  // Assert the expected output
   assert result == {
     name: 'Crawl Sites Test',
     allow_query_string: true,

@@ -1,16 +1,12 @@
+// This file contains unit tests for domain_config.libsonnet
 local DomainConfig = import '../../search_gov_crawler/domains/config/domain_config.libsonnet';
 
 {
-  // Name the test
   local testName = 'Domain Config Basic',
-
-  // Call the CrawlSite function with the mock domain
   local result = DomainConfig(allowed_domains='www.example.gov',
                               starting_urls='https://www.example.gov/',
                               schedule='00 06 * * TUE',
                               output_target='opensearch'),
-
-  // Assert the expected output
   assert result == {
     allowed_domains: 'www.example.gov',
     allowed_domains_strict: true,
@@ -25,5 +21,36 @@ local DomainConfig = import '../../search_gov_crawler/domains/config/domain_conf
     sitemap_urls: null,
     check_sitemap_hours: null,
     lower_environments: [],
+  } : 'Test: "' + testName + '" Failed! \nActual result: ' + std.manifestJsonEx(result, ''),
+}
+
+{
+  local testName = 'Domain Config Full',
+  local result = DomainConfig(allowed_domains='www.example.gov',
+                              allowed_domains_strict=false,
+                              starting_urls='https://www.example.gov/',
+                              schedule='00 06 * * TUE',
+                              output_target='opensearch',
+                              allow_paths=['/allowed/'],
+                              deny_paths=['/denied/'],
+                              sitemap_urls=['https://www.example.gov/sitemap.xml'],
+                              check_sitemap_hours=2,
+                              depth_limit=5,
+                              options=['allow_query_string', 'handle_javascript'],
+                              lower_environments=['dev']),
+  assert result == {
+    allowed_domains: 'www.example.gov',
+    allowed_domains_strict: false,
+    allow_query_string: true,
+    starting_urls: 'https://www.example.gov/',
+    schedule: '00 06 * * TUE',
+    output_target: 'opensearch',
+    handle_javascript: true,
+    depth_limit: 5,
+    allow_paths: ['/allowed/'],
+    deny_paths: ['/denied/'],
+    sitemap_urls: ['https://www.example.gov/sitemap.xml'],
+    check_sitemap_hours: 2,
+    lower_environments: ['dev'],
   } : 'Test: "' + testName + '" Failed! \nActual result: ' + std.manifestJsonEx(result, ''),
 }
