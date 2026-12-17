@@ -101,6 +101,71 @@ def convert_html(item: SearchGovSpidersItem) -> dict:
     }
 
 
+def convert_txt(item: SearchGovSpidersItem) -> dict:
+    """Extracts plain text content and creates an index document."""
+    # Text files do not need HTML parsing; decode their response bytes with the same
+    # encoding helper used for HTML so UTF-8 and detected legacy encodings are supported.
+    main_content = encoding.decode_http_response(response_bytes=item.get("response_bytes", None))
+    if not main_content:
+        return {}
+
+    # Use the final URL path segment for the title, excluding its .txt suffix.
+    # The helper also handles URL-encoded filenames consistently with PDF extraction.
+    basename, extension, filename = helpers.get_base_extension(item.get("url", None))
+    title = helpers.get_title_from_filename(filename)
+
+    # Preserve the full text for content and use only its leading 200 characters
+    # as the description, as requested for plain-text documents. Sanitization
+    # follows the HTML path so control characters and irregular whitespace do not
+    # leak into indexed fields.
+    sanitized_content = content.sanitize_text(main_content)
+    description = content.sanitize_text(main_content[:200])
+
+    # Plain text has no embedded metadata for creation dates or language; use the
+    # response header when present and otherwise infer language from extracted text.
+    time_now_str = helpers.current_utc_iso()
+    url = item.get("url", None)
+    language = item.get("response_language", None) or helpers.detect_lang(main_content)
+    language = language[:2] if language else None
+    # Match the suffixing convention used by HTML while keeping unsupported
+    # language codes out of language-specific field names.
+    valid_language = f"_{language}" if language in helpers.ALLOWED_LANGUAGE_CODE else ""
+
+    # Keep the same language-aware output field names as HTML documents so the
+    # indexing pipeline can consume both document types without special casing.
+    # Other document attributes use the same common metadata fields as HTML;
+    # plain text has no thumbnail, tags, or source dates to populate.
+    return {
+        "audience": None,
+        "changed": None,
+        "click_count": None,
+        "content_type": "article",
+        "created_at": time_now_str,
+        "created": None,
+        "id": helpers.generate_url_sha256(url),
+        "thumbnail_url": None,
+        "language": language,
+        "mime_type": "text/plain",
+        "path": url,
+        "promote": None,
+        "searchgov_custom1": None,
+        "searchgov_custom2": None,
+        "searchgov_custom3": None,
+        "tags": None,
+        "updated_at": time_now_str,
+        "updated": None,
+        f"title{valid_language}": title,
+        f"description{valid_language}": description,
+        f"content{valid_language}": sanitized_content,
+        "basename": basename,
+        "extension": extension or None,
+        "url_path": helpers.get_url_path(url),
+        "domain_name": helpers.get_domain_name(url),
+        "dap_domain_visits_count": None,
+        "metadata": set_metadata_fields(item),
+    }
+
+
 def add_title_and_filename(original_value: str, title: str, filename: str) -> str:
     """
     Adds PDF's title and file name to the provided value. Used mainly to improve index and relevance.
