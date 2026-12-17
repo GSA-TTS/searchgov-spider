@@ -102,39 +102,29 @@ def convert_html(item: SearchGovSpidersItem) -> dict:
 
 
 def convert_txt(item: SearchGovSpidersItem) -> dict:
-    """Extracts plain text content and creates an index document."""
-    # Text files do not need HTML parsing; decode their response bytes with the same
-    # encoding helper used for HTML so UTF-8 and detected legacy encodings are supported.
+    """Convert a .txt response into an HTML-compatible index document.
+
+    Decode and sanitize the response text, use the filename without its extension
+    as the title, the first 200 characters as the description, and the full text
+    as content. Use the response language when available, otherwise detect it;
+    text files have no embedded tags, dates, or thumbnail metadata.
+    """
     main_content = encoding.decode_http_response(response_bytes=item.get("response_bytes", None))
     if not main_content:
         return {}
 
-    # Use the final URL path segment for the title, excluding its .txt suffix.
-    # The helper also handles URL-encoded filenames consistently with PDF extraction.
     basename, extension, filename = helpers.get_base_extension(item.get("url", None))
     title = helpers.get_title_from_filename(filename)
 
-    # Preserve the full text for content and use only its leading 200 characters
-    # as the description, as requested for plain-text documents. Sanitization
-    # follows the HTML path so control characters and irregular whitespace do not
-    # leak into indexed fields.
     sanitized_content = content.sanitize_text(main_content)
     description = content.sanitize_text(main_content[:200])
 
-    # Plain text has no embedded metadata for creation dates or language; use the
-    # response header when present and otherwise infer language from extracted text.
     time_now_str = helpers.current_utc_iso()
     url = item.get("url", None)
     language = item.get("response_language", None) or helpers.detect_lang(main_content)
     language = language[:2] if language else None
-    # Match the suffixing convention used by HTML while keeping unsupported
-    # language codes out of language-specific field names.
     valid_language = f"_{language}" if language in helpers.ALLOWED_LANGUAGE_CODE else ""
 
-    # Keep the same language-aware output field names as HTML documents so the
-    # indexing pipeline can consume both document types without special casing.
-    # Other document attributes use the same common metadata fields as HTML;
-    # plain text has no thumbnail, tags, or source dates to populate.
     return {
         "audience": None,
         "changed": None,
