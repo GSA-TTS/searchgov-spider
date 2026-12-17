@@ -6,9 +6,6 @@ So as to have better control and readabilty of these configuration files, we use
 brew install jsonnet
 ```
 
-### Legacy Files
-We are maintaining a few files that spider used to use to create crawl sites files in the case that we need to reference them.  They are not used to generate any crawl site data.  You can access the files in the [legacy_files](legacy_files) folder.
-
 ### Domain Configuration Files
 In the config directory, there is one file for each of the different output targets we support (opensearch as the default and an option to write links out as csv) as well as a common file imported by the other domain files that contains code used by all others.  These files contain all attributes necessary to have the spider run a domain.
 
