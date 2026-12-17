@@ -29,7 +29,6 @@
         "defusedxml",
         "cchardet",
         "langdetect",
-        "newspaper4k*",
         "nltk",
         "opensearch-py",
         "pydantic*",
@@ -43,6 +42,7 @@
         "scrapy-playwright",
         "scrapy-redis",
         "spidermon*"
+        "trafilatura"
       ],
       "addLabels": ["dependencies", "pip", "production"]
     },

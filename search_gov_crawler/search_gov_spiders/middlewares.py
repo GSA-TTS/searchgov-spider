@@ -192,6 +192,7 @@ class SearchGovSpidersDownloaderMiddleware:
             for width in range(1, (len(segments) - start) // 2 + 1):
                 first = segments[start : start + width]
                 second = segments[start + width : start + 2 * width]
+                # Date-based paths can repeat two-digit segments, e.g. /2024/08/08.
                 if first == second and not (
                     width == 1 and len(first[0]) == 2 and first[0].isdigit()  # noqa: PLR2004
                 ):

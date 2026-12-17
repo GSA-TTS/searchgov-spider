@@ -13,7 +13,7 @@ The home for the spider that supports [Search.gov](https://www.search.gov).
 The SearchGov Spider application is the main source of search results for [SearchGov](https://github.com/GSA/search-gov).  This app is used to automatically crawl and capture content from domains that SearchGov serves as well as providing means for maintaining these documents in our indices.   The documentation here represents the most current state of the application and our design.
 
 ### Technologies
-We currently run python 3.12.  The spider is based on the open source [scrapy](https://scrapy.org/) framework.  On top of that we use several other open source libraries and scrapy plugins.  See our [requirements file](search_gov_crawler/requirements.txt) for more details.
+We currently run python 3.12. The spider is based on the open source [scrapy](https://scrapy.org/) framework. HTML article text is extracted with [Trafilatura](https://trafilatura.readthedocs.io/en/latest/), including table text. If Trafilatura returns no content, an XPath fallback extracts from the page's `<main>` or `<body>` while excluding common page chrome. Content after the `###` marker is omitted to avoid indexing press-release boilerplate. On top of that we use several other open source libraries and scrapy plugins. See our [requirements file](search_gov_crawler/requirements.txt) for more details.
 
 ### Core Scrapy File Structure
 *Note: Other files and directories are within the repository but the folders and files below relate to those needed for the scrapy framework.
@@ -27,10 +27,18 @@ We currently run python 3.12.  The spider is based on the open source [scrapy](h
 |   ├── run                         # code used to help run and schedule jobs
 │   ├── scheduling                  # code for job scheduling and storing schedules in redis
 |   ├── search_gov_app              # code for communicating with the searchgov app
-│   ├── search_gov_spider           # scrapy project dir
-│   │   ├── extensions              # custom scrapy extensions
+│   ├── search_gov_spiders          # Scrapy project package
+│   │   ├── actions                 # report templates and assets
+│   │   ├── extensions              # custom Scrapy extensions
 │   │   ├── helpers                 # common functions
-│   │   ├── job_state               # code related to storing job state in redis
+│   │   ├── job_state               # code related to storing job state in Redis
+│   │   ├── pipelines               # custom item pipelines
+│   │   │   ├── freshness_pipeline.py
+│   │   │   └── pipelines.py
+│   │   ├── settings                # settings for Scrapy jobs
+│   │   │   ├── common.py
+│   │   │   ├── domain_spider.py
+│   │   │   └── freshness_spider.py
 │   │   ├── sitemaps                # code related to indexing based on sitemap data
 │   │   ├── spiders                 # all search_gov_spider spiders
 │   │   │   ├── domain_spider.py    # for html pages
@@ -39,10 +47,8 @@ We currently run python 3.12.  The spider is based on the open source [scrapy](h
 │   │   │   ├── sitemap_spider.py   # for sitemaps
 │   │   ├── items.py                # defines individual output of scrapes
 │   │   ├── middlewares.py          # custom middleware code
-│   │   ├── monitors.py             # custom spidermon monitors
-│   │   ├── pipelines.py            # custom item pipelines
-│   │   ├── settings.py             # settings that control all scrapy jobs
-│   ├── scrapy.cfg
+│   │   └── monitors.py             # custom spidermon monitors
+│   └── scrapy.cfg
 ```
 
 ## Quick Start - Docker

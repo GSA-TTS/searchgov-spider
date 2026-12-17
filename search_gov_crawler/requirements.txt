@@ -6,7 +6,6 @@ defusedxml==0.7.1
 faker==40.43.0
 freezegun==1.5.5
 langdetect==1.0.9
-newspaper4k[all]==0.9.6 # This also installs the nltk library
 nltk==3.10.4
 opensearch-py==3.2.0
 pydantic-settings==2.15.0
@@ -28,3 +27,4 @@ scrapy-lint==0.1.1
 scrapy-playwright==0.0.48
 scrapy-redis==0.9.1
 spidermon[monitoring]==1.25.1
+trafilatura==2.4.0
