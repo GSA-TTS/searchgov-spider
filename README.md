@@ -15,6 +15,9 @@ The SearchGov Spider application is the main source of search results for [Searc
 ### Technologies
 We currently run python 3.12.  The spider is based on the open source [scrapy](https://scrapy.org/) framework.  On top of that we use several other open source libraries and scrapy plugins.  See our [requirements file](search_gov_crawler/requirements.txt) for more details.
 
+### Supported content
+For OpenSearch indexing, the spider extracts HTML pages, PDF files, and plain-text (`.txt`) files. Text-file titles come from the filename without its extension, descriptions use the first 200 characters, and content includes the full text.
+
 ### Core Scrapy File Structure
 *Note: Other files and directories are within the repository but the folders and files below relate to those needed for the scrapy framework.
 

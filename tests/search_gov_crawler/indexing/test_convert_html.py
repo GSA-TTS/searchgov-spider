@@ -176,3 +176,23 @@ def test_convert_html_languages(create_item_with_content):
     )
     assert result["title_zh"] == "Some Title"
     assert result["description_zh"] == content.sanitize_text("这是一个测试描述")
+
+
+def test_convert_txt_uses_filename_title_and_truncated_description(create_item_with_content):
+    txt_content = ("Plain text content for indexing. " * 12)[:360]
+    item = create_item_with_content(
+        content=txt_content,
+        url="https://example.com/annual-report.txt",
+        lang="en",
+    )
+    item["content_type"] = "text/plain"
+
+    result = transform.convert_txt(item=item)
+
+    assert result["title_en"] == "annual-report"
+    assert result["description_en"] == txt_content[:200]
+    assert len(result["description_en"]) == 200
+    assert result["content_en"] == txt_content
+    assert result["mime_type"] == "text/plain"
+    assert result["basename"] == "annual-report"
+    assert result["extension"] == "txt"

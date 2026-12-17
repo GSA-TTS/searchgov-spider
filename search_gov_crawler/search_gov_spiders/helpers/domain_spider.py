@@ -63,6 +63,7 @@ ALLOWED_CONTENT_TYPE = [
 
 OPENSEARCH_ALLOWED_CONTENT_TYPE = [
     "text/html",
+    "text/plain",
     "application/pdf",
 ]
 
