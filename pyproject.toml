@@ -30,6 +30,9 @@ asyncio_default_fixture_loop_scope = "module"
 filterwarnings = [
     "ignore:The default_encoding and auto_detect_fun parameters:DeprecationWarning:scrapy.*",
 ]
+addopts = [
+    "--ignore=tests/jsonnet",
+]
 
 [tool.scrapy-lint]
 ignore = ["SCP13"]

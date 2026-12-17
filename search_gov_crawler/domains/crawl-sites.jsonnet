@@ -20,6 +20,11 @@ local CrawlSite(domain) = {
   check_sitemap_hours: domain.config.check_sitemap_hours,
 };
 
+// Export the CrawlSite function
+{
+  CrawlSite: CrawlSite,
+}
+
 // Define output file names and their contents below.  Development and staging files are a subset of the production files.
 {
   'crawl-sites-production.json': [CrawlSite(domain) for domain in all_domains],
