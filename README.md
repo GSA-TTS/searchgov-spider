@@ -35,6 +35,8 @@ We currently run python 3.12.  The spider is based on the open source [scrapy](h
 │   │   ├── spiders                 # all search_gov_spider spiders
 │   │   │   ├── domain_spider.py    # for html pages
 │   │   │   ├── domain_spider_js.py # for js pages
+│   │   │   ├── freshness_spider.py # for keeping search results up to date
+│   │   │   ├── sitemap_spider.py   # for sitemaps
 │   │   ├── items.py                # defines individual output of scrapes
 │   │   ├── middlewares.py          # custom middleware code
 │   │   ├── monitors.py             # custom spidermon monitors

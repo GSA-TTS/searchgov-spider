@@ -1,19 +1,16 @@
 import re
 
 import pytest
-from scrapy import Spider
 from scrapy.http.request import Request
 from scrapy.http.response import Response
-from scrapy.utils.reactor import install_reactor
-from scrapy.utils.test import get_crawler
 
 import search_gov_crawler.search_gov_spiders.helpers.domain_spider as helpers
 from search_gov_crawler.search_gov_spiders.spiders.domain_spider import DomainSpider
 from search_gov_crawler.search_gov_spiders.spiders.domain_spider_js import DomainSpiderJs
 
 
-@pytest.fixture(name="spider_kwargs")
-def fixture_spider_kwargs() -> dict:
+@pytest.fixture
+def spider_kwargs() -> dict:
     return {
         "allowed_domains": "example.com",
         "start_urls": "http://example.com/",
@@ -24,20 +21,20 @@ def fixture_spider_kwargs() -> dict:
     }
 
 
-@pytest.fixture(name="domain_spider")
-def fixture_domain_spider(monkeypatch, spider_kwargs) -> DomainSpider:
+@pytest.fixture
+def domain_spider(monkeypatch, spider_kwargs) -> DomainSpider:
     monkeypatch.setattr(helpers, "get_domain_visits", lambda _: {})
     return DomainSpider(**spider_kwargs)
 
 
-@pytest.fixture(name="domain_spider_js")
-def fixture_domain_spider_js(monkeypatch, spider_kwargs) -> DomainSpiderJs:
+@pytest.fixture
+def domain_spider_js(monkeypatch, spider_kwargs) -> DomainSpiderJs:
     monkeypatch.setattr(helpers, "get_domain_visits", lambda _: {})
     return DomainSpiderJs(**spider_kwargs)
 
 
-@pytest.fixture(name="sample_request")
-def fixture_sample_request() -> Request:
+@pytest.fixture
+def sample_request() -> Request:
     return Request(url="http://example.com", encoding="utf-8")
 
 
@@ -89,13 +86,13 @@ INVALID_ARGS_TEST_CASES = [
         DomainSpider,
         {"allowed_domains": "test.example.com", "start_urls": "http://test.example.com/", "output_target": "yaml"},
         ValueError,
-        "Invalid arguments: output_target must be one of the following: ['csv', 'endpoint', 'opensearch']",
+        "Invalid arguments: output_target must be one of the following: ['csv', 'opensearch']",
     ),
     (
         DomainSpiderJs,
         {"allowed_domains": "test.example.com", "start_urls": "http://test.example.com/", "output_target": "yaml"},
         ValueError,
-        "Invalid arguments: output_target must be one of the following: ['csv', 'endpoint', 'opensearch']",
+        "Invalid arguments: output_target must be one of the following: ['csv', 'opensearch']",
     ),
     (
         DomainSpider,
@@ -163,12 +160,11 @@ INVALID_DEPTH_LIMIT_TEST_CASES = [
 
 
 @pytest.mark.parametrize(("spider_cls", "kwargs", "msg"), INVALID_DEPTH_LIMIT_TEST_CASES)
-def test_invalid_args_crawl_limit(mocker, spider_cls, kwargs, msg):
-    install_reactor("twisted.internet.asyncioreactor.AsyncioSelectorReactor")
-    mocker.patch("search_gov_crawler.search_gov_spiders.spiders.domain_spider.CrawlSpider.from_crawler")
+def test_invalid_args_crawl_limit(mocker, monkeypatch, spider_cls, kwargs, msg):
+    monkeypatch.setattr(helpers, "get_domain_visits", lambda _: {})
     depth_limit = 5000
     with pytest.raises(ValueError, match=msg % depth_limit):
-        spider_cls.from_crawler(crawler=get_crawler(Spider), **kwargs, depth_limit=depth_limit)
+        spider_cls.from_crawler(crawler=mocker.MagicMock(), **kwargs, depth_limit=depth_limit)
 
 
 @pytest.mark.parametrize(
@@ -231,6 +227,15 @@ def test_update_request_meta(request, spider_fixture, sample_request, meta_key, 
     )
 
     assert updated_request.meta[meta_key] == meta_value
+
+
+@pytest.mark.asyncio
+async def test_domain_spider_js_start_requests_enable_playwright(domain_spider_js):
+    requests = [request async for request in domain_spider_js.start()]
+
+    assert [request.url for request in requests] == ["http://example.com/"]
+    assert requests[0].dont_filter
+    assert requests[0].meta["playwright"] is True
 
 
 @pytest.mark.parametrize("spider_fixture", ["domain_spider", "domain_spider_js"])

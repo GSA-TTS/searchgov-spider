@@ -67,11 +67,9 @@ flowchart TB
 ## Output Targets
 We support three output targets for our scrapy jobs.  These are specified in a `crawl-sites.json` file or as a command line argument to a scrapy or benchmark job.  The options are:
 
-1. `csv` - This is the default and if selected will output all scraped URLs to csv files in the [output folder](../search_gov_crawler/output/)
+1. `opensearch` - This option is used to post content to an Opensearch host and index based on environment variable configurations.  Here, it is not just the links being captured but also the content.  This is the default option.
 
-2. `endpoint` - This is used to send links to a indexing service, such as searchgov.  All URLs will be posted to the endpoint contained in the `SPIDER_URLS_API` environment variables.
-
-3. `opensearch` - This option is used to post content to an Opensearch host and index based on environment variable configurations.  Here, it is not just the links being captured but also the content.
+2. `csv` - This is the default and if selected will output all scraped URLs to csv files in the [output folder](../search_gov_crawler/output/)
 
 ## Freshness Checker
 To solve the problem of documents getting removed or renamed on websites but remaining in the search index we created a freshness checker process to ensure documents still exist after they have not been visited for a period of time. The freshness checker queries the main search index for documents that match specific criteria (e.g. not updated in 8 days), performs a HEAD request to verify the URL, and records any stale or broken links into a separate freshness index for further action.

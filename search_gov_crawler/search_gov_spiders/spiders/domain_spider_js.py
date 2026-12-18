@@ -1,4 +1,5 @@
 import warnings
+from collections.abc import AsyncIterator
 
 from scrapy.crawler import Crawler
 from scrapy.exceptions import ScrapyDeprecationWarning
@@ -41,10 +42,9 @@ class DomainSpiderJs(CrawlSpider):
     be either single values or comma separated lists. An optional allow_query_string parameter can also
     be passed. The default is false.
 
-    ```scrapy crawl domain_spider\
+    ```scrapy crawl domain_spider_js\
         -a allowed_domains=<desired_domains>\
-        -a start_urls=<desired_urls>\
-        -a output_target=<desired_output_target>```
+        -a start_urls=<desired_urls>```
 
     Examples:
     Class Arguments
@@ -56,21 +56,14 @@ class DomainSpiderJs(CrawlSpider):
     - `start_urls="http://test-3.example.com/"`
     - `output_target="opensearch"`
 
-    - `allow_query_string=true`
-    - `allowed_domains="test-4.example.com"`
-    - `start_urls="http://test-4.example.com/"`
-    - `output_target="endpoint"`
-
     CLI Usage
-    - `scrapy crawl domain_spider_js -a output_target=csv`
     - ```scrapy crawl domain_spider_js \
              -a allowed_domains=test-1.example.com,test-2.example.com \
-             -a start_urls=http://test-1.example.com/,https://test-2.example.com/\
-             -a output_target=csv```
+             -a start_urls=http://test-1.example.com/,https://test-2.example.com/```
     - ```scrapy crawl domain_spider \
              -a allowed_domains=test-3.example.com \
              -a start_urls=http://test-3.example.com/
-             -a output_target=opensearch```
+             -a allowed_domains_strict=True```
     - ```scrapy crawl domain_spider \
              -a allow_query_string=true \
              -a allowed_domains=test-4.example.com \
@@ -87,7 +80,7 @@ class DomainSpiderJs(CrawlSpider):
         allowed_domains: StrOrSequence,
         allowed_domains_strict: bool = False,
         start_urls: StrOrSequence,
-        output_target: str,
+        output_target: str = "opensearch",
         allow_paths: OptionalStrOrSequence = None,
         deny_paths: OptionalStrOrSequence = None,
         sitemap_url: str | None = None,
@@ -140,6 +133,12 @@ class DomainSpiderJs(CrawlSpider):
             self.is_sitemap_crawl,
         )
         self.searchgov_settings = SearchgovSettings()
+
+    async def start(self) -> AsyncIterator[Request]:
+        """Enable Playwright for the initial URLs as well as followed links."""
+        async for request in super().start():
+            request.meta["playwright"] = True
+            yield request
 
     @classmethod
     def from_crawler(cls, crawler: Crawler, *args, depth_limit: int | None = None, **kwargs) -> "DomainSpiderJs":

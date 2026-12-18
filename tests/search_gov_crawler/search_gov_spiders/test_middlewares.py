@@ -10,6 +10,7 @@ from scrapy.utils.test import get_crawler
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 from search_gov_crawler.search_gov_spiders.middlewares import (
     FreshnessSpiderDownloaderMiddleware,
+    SearchGovSitemapRequestMiddleware,
     SearchGovSpidersDownloaderMiddleware,
     SearchGovSpidersOffsiteMiddleware,
     SearchGovSpidersSpiderMiddleware,
@@ -102,6 +103,32 @@ def test_downloader_middleware_process_response(downloader_middleware):
 def test_downloader_middleware_process_request(downloader_middleware):
     mw, request = downloader_middleware
     assert mw.process_request(request) is None
+
+
+@pytest.mark.parametrize(
+    ("path", "blocked"),
+    [
+        ("/blog/blog/", True),
+        ("/en/en/page", True),
+        ("/a/b/a/b/", True),
+        ("/a/b/a/b/page.html", True),
+        ("/08/08/", False),
+        ("/release-notes/2024/08/08/release-notes/", False),
+        ("/08/09/", False),
+        ("/08/09/08/09/", True),
+        ("/a/b/c/", False),
+        ("/blog/post", False),
+    ],
+)
+def test_downloader_middleware_repeating_path_filter(downloader_middleware, path, blocked):
+    mw, _ = downloader_middleware
+    request = Request(f"https://example.com{path}")
+
+    if blocked:
+        with pytest.raises(IgnoreRequest, match="repeating path segments"):
+            mw.process_request(request)
+    else:
+        assert mw.process_request(request) is None
 
 
 def test_downloader_middleware_process_exception(downloader_middleware):
@@ -329,3 +356,14 @@ def test_freshness_spider_downloader_middleware(caplog, test_crawler):
     assert result.request == mw_kwargs["request"]
     assert result.meta["exception"] == mw_kwargs["exception"]
     assert "Error occured while accessing URL: http://www.example.com/: This is just a test!" in caplog.messages
+
+
+@pytest.mark.parametrize("handle_javascript", [True, False])
+def test_searchgov_sitemap_request_middleware(test_crawler, handle_javascript):
+    test_crawler.spider = Spider.from_crawler(
+        crawler=test_crawler, name="test_spider", handle_javascript=handle_javascript
+    )
+    mw = SearchGovSitemapRequestMiddleware.from_crawler(test_crawler)
+    request = Request("https://example.com")
+    mw.process_request(request)
+    assert bool(request.meta.get("playwright")) is handle_javascript

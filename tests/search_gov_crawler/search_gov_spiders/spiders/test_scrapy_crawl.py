@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ERROR_LOGGING_TEST_CASES = [
-    ("domain_spider", ["-a", "allowed_domains=example.gov"], "missing 2 required keyword-only arguments"),
+    ("domain_spider", ["-a", "allowed_domains=example.gov"], "missing 1 required keyword-only argument: 'start_urls'"),
 ]
 
 
