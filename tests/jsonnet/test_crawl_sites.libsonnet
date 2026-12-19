@@ -1,4 +1,4 @@
-local crawlSites = import '../../search_gov_crawler/domains/crawl-sites.jsonnet';
+local CrawlSite = import '../../search_gov_crawler/domains/crawl_sites/crawl_site.libsonnet';
 
 {
   local mockDomain = {
@@ -19,7 +19,7 @@ local crawlSites = import '../../search_gov_crawler/domains/crawl-sites.jsonnet'
       lower_environments: ['production', 'staging', 'development'],
     },
   },
-  local result = crawlSites.CrawlSite(mockDomain),
+  local result = CrawlSite(mockDomain),
   assert result == {
     name: 'Crawl Sites Test',
     allow_query_string: true,

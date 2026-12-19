@@ -43,7 +43,7 @@ crawl-www.gsa.gov: project-requirements
 
 .PHONY: schedule-format
 schedule-format: check-jsonnet
-	cd search_gov_crawler/domains && jsonnetfmt -i *.jsonnet config/*.libsonnet
+	cd search_gov_crawler/domains && jsonnetfmt -i *.jsonnet crawl_sites/*.libsonnet
 
 .PHONY: schedule-generate
 schedule-generate: check-jsonnet

@@ -4,7 +4,7 @@ Exports the domain config function used for all domain output targets. Expects t
   - allowed_domains_strict (bool): if true, the crawler will perform exact matching on allowed_domains, defaults to true
   - starting_urls (str): a single or comma-separated list of URLs to start crawling from
   - schedule (str): a cron schedule for when the crawler should run
-  - output_target (str): the target output for the crawler - set in each output target's domain file
+  - output_target (str): the target output for the crawler - defaults to "opensearch"
   - options (list): a list of options that can be passed to the domain config function.  Current options include:
     - allow_query_string: if set, the crawler will allow query strings in URLs
     - handle_javascript: if set, the crawler will handle javascript on the page
@@ -21,7 +21,7 @@ function(
   allowed_domains_strict=true,
   starting_urls,
   schedule,
-  output_target,
+  output_target='opensearch',
   depth_limit=8,
   options=[],
   allow_paths=null,

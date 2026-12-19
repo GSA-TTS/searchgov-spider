@@ -1,5 +1,5 @@
 // This file contains unit tests for domain_config.libsonnet
-local DomainConfig = import '../../search_gov_crawler/domains/config/domain_config.libsonnet';
+local DomainConfig = import '../../search_gov_crawler/domains/crawl_sites/domain_config.libsonnet';
 
 {
   local testName = 'Domain Config Basic',
