@@ -54,7 +54,6 @@ def test_crawl_config_to_dict(base_crawl_config_args, exclude):
         "schedule": None,
         "allow_paths": None,
         "deny_paths": None,
-        "check_sitemap_hours": None,
         "sitemap_urls": None,
         "job_id": cs.job_id,
     }
@@ -257,7 +256,6 @@ def fixture_valid_crawl_config():
         "schedule": "0 0 * * *",
         "allow_paths": '["/path3/]',
         "deny_paths": '["path1/", "path2/"]',
-        "check_sitemap_hours": None,
         "sitemap_urls": '["https://www.example.gov/sitemap.xml"]',
     }
 
@@ -287,7 +285,6 @@ def test_crawl_configs_from_database(monkeypatch, valid_crawl_config):
         "schedule": "0 0 * * *",
         "allow_paths": None,
         "deny_paths": ["path1/", "path2/"],
-        "check_sitemap_hours": None,
         "sitemap_urls": ["https://www.example.gov/sitemap.xml"],
         "job_id": "test-from-db",
     }

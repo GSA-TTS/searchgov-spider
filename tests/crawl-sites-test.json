@@ -11,8 +11,7 @@
         "depth_limit": 3,
         "allow_paths": null,
         "deny_paths": null,
-        "sitemap_urls": null,
-        "check_sitemap_hours": null
+        "sitemap_urls": null
     },
     {
         "name": "Quotes 2",
@@ -26,8 +25,7 @@
         "depth_limit": 3,
         "allow_paths": ["quotes.toscrape.com/js"],
         "deny_paths": null,
-        "sitemap_urls": null,
-        "check_sitemap_hours": null
+        "sitemap_urls": null
     },
     {
         "name": "Quotes 3",
@@ -41,8 +39,7 @@
         "depth_limit": 3,
         "allow_paths": ["quotes.toscrape.com/js-delayed"],
         "deny_paths": ["/author/", "/tag/"],
-        "sitemap_urls": null,
-        "check_sitemap_hours": null
+        "sitemap_urls": null
     },
     {
         "name": "Quotes 4",
@@ -56,8 +53,7 @@
         "depth_limit": 3,
         "allow_paths": ["quotes.toscrape.com/tag"],
         "deny_paths": ["/author/"],
-        "sitemap_urls": null,
-        "check_sitemap_hours": null
+        "sitemap_urls": null
     },
     {
         "name": "ToScrape",
@@ -71,7 +67,6 @@
         "depth_limit": 3,
         "allow_paths": null,
         "deny_paths": null,
-        "sitemap_urls": null,
-        "check_sitemap_hours": null
+        "sitemap_urls": null
     }
 ]

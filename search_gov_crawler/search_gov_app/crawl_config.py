@@ -41,7 +41,6 @@ class CrawlConfig:
     deny_paths: list | None = None
     schedule: str | None = None
     sitemap_urls: list | None = None
-    check_sitemap_hours: int | None = None
 
     def __post_init__(self):
         """Populate id field and perform validation"""
@@ -147,7 +146,6 @@ class CrawlConfig:
                 "allow_paths",
                 "deny_paths",
                 "sitemap_urls",
-                "check_sitemap_hours",
                 "job_id",
             }:
                 pass
