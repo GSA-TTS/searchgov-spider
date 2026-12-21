@@ -56,7 +56,6 @@ function(
   sitemap_domains=allowed_domains,
   sitemap_urls=null,
   sitemap_schedule=SetSitemapSchedule(schedule),
-  check_sitemap_hours=null,
   lower_environments=[]
 ) {
   allowed_domains: allowed_domains,
@@ -70,8 +69,7 @@ function(
   allow_paths: allow_paths,
   deny_paths: deny_paths,
   sitemap_domains: sitemap_domains,
-  sitemap_scheudle: sitemap_schedule,
+  sitemap_schedule: sitemap_schedule,
   sitemap_urls: sitemap_urls,
-  check_sitemap_hours: check_sitemap_hours,
   lower_environments: lower_environments,
 }

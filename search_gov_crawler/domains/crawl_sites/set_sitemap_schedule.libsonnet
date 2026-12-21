@@ -1,5 +1,5 @@
+// Add four days to a daily cron.  Ensure valid formatting and wrapping around end of week.
 function(cron)
-  //addFourDaysToWeeklyCron(cron)::
   local parts = std.split(std.stripChars(cron, ' \t\n'), ' ');
   assert std.length(parts) == 5 : 'Expected a 5-field cron expression, got: ' + cron;
 
