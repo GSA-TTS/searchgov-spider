@@ -210,13 +210,19 @@ def test_valid_crawl_configs_scheduled(base_crawl_config_args):
         "depth_limit": 3,
     }
 
+    sitemap_scheduled_crawl_config_args = base_crawl_config_args | {
+        "name": "sitemap crawl",
+        "allowed_domains": "sitemap.example.com",
+        "sitemap_schedule": "* * * * *",
+    }
     test_input = [
         CrawlConfig(**base_crawl_config_args),
         CrawlConfig(**different_crawl_config_args),
+        CrawlConfig(**sitemap_scheduled_crawl_config_args),
     ]
 
     cs = CrawlConfigs(test_input)
-    assert len(list(cs.scheduled())) == 1
+    assert len(list(cs.scheduled())) == 2
 
 
 def test_invalid_crawl_configs_duplicate_job_id(base_crawl_config_args):

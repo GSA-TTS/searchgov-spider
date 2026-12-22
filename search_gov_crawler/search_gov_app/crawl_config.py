@@ -268,4 +268,4 @@ class CrawlConfigs:
 
     def scheduled(self):
         """Yield only records that have a schedule"""
-        yield from (crawl_config for crawl_config in self if crawl_config.schedule)
+        yield from (crawl_config for crawl_config in self if crawl_config.schedule or crawl_config.sitemap_schedule)
