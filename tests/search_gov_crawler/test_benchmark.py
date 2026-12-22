@@ -191,8 +191,9 @@ def from_crawl_configs_test_args():
         allow_paths=["/good-stuff"],
         deny_paths=["/deny-path1/", "/deny-path2/"],
         schedule="* * * * *",
+        sitemap_schedule=None,
         sitemap_urls=None,
-        check_sitemap_hours=None,
+        sitemap_domains="example.com",
     )
     return BenchmarkJobArguments.from_crawl_config(runtime_offset_seconds=5, crawl_config=crawl_config)
 
