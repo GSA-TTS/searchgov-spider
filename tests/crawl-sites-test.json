@@ -76,7 +76,7 @@
         "allow_paths": null,
         "deny_paths": null,
         "sitemap_domains": "quotes.toscrape.com",
-        "sitemap_schedule": null,
+        "sitemap_schedule": "12 * * * WED",
         "sitemap_urls": null
     }
 ]

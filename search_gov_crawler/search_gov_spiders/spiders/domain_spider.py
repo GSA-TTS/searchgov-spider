@@ -71,7 +71,7 @@ class DomainSpider(CrawlSpider):
         allow_paths: OptionalStrOrSequence = None,
         deny_paths: OptionalStrOrSequence = None,
         sitemap_url: str | None = None,
-        started_by: str = SpiderStartedBy.MANUAL.value,
+        started_by: str = SpiderStartedBy.MANUAL.with_spider_name(name=name),
         **kwargs,
     ) -> None:
         helpers.validate_spider_arguments(allowed_domains, start_urls, sitemap_url, output_target)

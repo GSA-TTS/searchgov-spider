@@ -1,5 +1,6 @@
 import json
 import logging
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Self
@@ -266,6 +267,6 @@ class CrawlConfigs:
         crawl_configs = [CrawlConfig(**record) for record in records]
         return cls(crawl_configs)
 
-    def scheduled(self):
+    def scheduled(self) -> Iterator[CrawlConfig]:
         """Yield only records that have a schedule"""
         yield from (crawl_config for crawl_config in self if crawl_config.schedule or crawl_config.sitemap_schedule)

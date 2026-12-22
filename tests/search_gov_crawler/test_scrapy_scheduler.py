@@ -48,8 +48,16 @@ def test_transform_crawl_configs(crawl_configs_from_test_file):
     transformed_crawl_configs = transform_crawl_configs(crawl_configs_from_test_file)
 
     # CronTrigger class does not implement __eq__
-    triggers = [str(site.pop("trigger")) for site in transformed_crawl_configs]
-    for trigger in triggers:
+    schedule_triggers = []
+    sitemap_schedule_triggers = []
+    for site in transformed_crawl_configs:
+        spider_name = site["kwargs"]["spider"]
+        if str(spider_name).startswith("domain"):
+            schedule_triggers.append(str(site.pop("trigger")))
+        elif spider_name == ("sitemap_spider"):
+            sitemap_schedule_triggers.append(str(site.pop("trigger")))
+
+    for trigger in schedule_triggers:
         assert trigger == str(
             CronTrigger(
                 month="*",
@@ -57,6 +65,17 @@ def test_transform_crawl_configs(crawl_configs_from_test_file):
                 day_of_week="*",
                 hour="*",
                 minute="0,15,30,45",
+                timezone="UTC",
+            ),
+        )
+    for trigger in sitemap_schedule_triggers:
+        assert trigger == str(
+            CronTrigger(
+                month="*",
+                day="*",
+                day_of_week="wed",
+                hour="*",
+                minute="12",
                 timezone="UTC",
             ),
         )
@@ -76,7 +95,7 @@ def test_transform_crawl_configs(crawl_configs_from_test_file):
                 "depth_limit": 3,
                 "allow_paths": [],
                 "deny_paths": [],
-                "started_by": "scheduled_spider",
+                "started_by": "scheduled_spider - domain_spider",
             },
         },
         {
@@ -93,7 +112,7 @@ def test_transform_crawl_configs(crawl_configs_from_test_file):
                 "depth_limit": 3,
                 "allow_paths": ["quotes.toscrape.com/js"],
                 "deny_paths": [],
-                "started_by": "scheduled_spider",
+                "started_by": "scheduled_spider - domain_spider_js",
             },
         },
         {
@@ -110,7 +129,7 @@ def test_transform_crawl_configs(crawl_configs_from_test_file):
                 "depth_limit": 3,
                 "allow_paths": ["quotes.toscrape.com/js-delayed"],
                 "deny_paths": ["/author/", "/tag/"],
-                "started_by": "scheduled_spider",
+                "started_by": "scheduled_spider - domain_spider_js",
             },
         },
         {
@@ -120,14 +139,14 @@ def test_transform_crawl_configs(crawl_configs_from_test_file):
             "kwargs": {
                 "spider": "domain_spider",
                 "allow_query_string": False,
-                "allowed_domains_strict": False,
                 "allowed_domains": "quotes.toscrape.com",
+                "allowed_domains_strict": False,
                 "start_urls": "https://quotes.toscrape.com/tag/love/",
                 "output_target": "csv",
                 "depth_limit": 3,
                 "allow_paths": ["quotes.toscrape.com/tag"],
                 "deny_paths": ["/author/"],
-                "started_by": "scheduled_spider",
+                "started_by": "scheduled_spider - domain_spider",
             },
         },
         {
@@ -144,7 +163,20 @@ def test_transform_crawl_configs(crawl_configs_from_test_file):
                 "depth_limit": 3,
                 "allow_paths": [],
                 "deny_paths": [],
-                "started_by": "scheduled_spider",
+                "started_by": "scheduled_spider - domain_spider",
+            },
+        },
+        {
+            "func": run_scrapy_crawl,
+            "id": "toscrape",
+            "name": "ToScrape",
+            "kwargs": {
+                "spider": "sitemap_spider",
+                "output_target": "csv",
+                "handle_javascript": False,
+                "sitemap_domains": "quotes.toscrape.com",
+                "sitemap_urls": [],
+                "started_by": "scheduled_spider - sitemap_spider",
             },
         },
     ]
@@ -240,6 +272,7 @@ def test_start_scrapy_scheduler_from_db_no_jobs_scheduled(
     def mock_crawl_configs():
         for crawl_config in crawl_configs_from_test_file:
             crawl_config.schedule = None
+            crawl_config.sitemap_schedule = None
         return crawl_configs_from_test_file
 
     monkeypatch.setenv("SPIDER_CRAWL_CONFIGS_CHECK_INTERVAL", "0")
