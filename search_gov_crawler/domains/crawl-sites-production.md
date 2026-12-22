@@ -1,14 +1,14 @@
 # Production Schedule
- * [Sunday (247)](#sunday-247)
- * [Monday (239)](#monday-239)
- * [Tuesday (235)](#tuesday-235)
- * [Wednesday (241)](#wednesday-241)
- * [Thursday (249)](#thursday-249)
- * [Friday (248)](#friday-248)
- * [Saturday (247)](#saturday-247)
+ * [Sunday (233)](#sunday-233)
+ * [Monday (235)](#monday-235)
+ * [Tuesday (231)](#tuesday-231)
+ * [Wednesday (232)](#wednesday-232)
+ * [Thursday (234)](#thursday-234)
+ * [Friday (240)](#friday-240)
+ * [Saturday (237)](#saturday-237)
 
 
-## Sunday (247)
+## Sunday (233)
 |Name|Spider|Time (UTC)|Domains|Strict|URLs|JS|Depth|Allow Paths|Deny Paths|
 |---|---|---|---|---|---|---|---|---|---|
 |NDBC NOAA (ndbc.noaa.gov)|domain|00:09|dods.ndbc.noaa.gov|Y|https://dods.ndbc.noaa.gov|N|8|||
@@ -61,11 +61,9 @@
 |Commission of Fine Arts|domain|03:30|www.cfa.gov|Y|https://www.cfa.gov/|N|8|||
 |Spectrum.gov|domain|03:30|www.spectrum.gov|Y|https://www.spectrum.gov/|N|8|||
 |Safe to Sleep|domain|03:42|safetosleep.nichd.nih.gov|Y|https://safetosleep.nichd.nih.gov/|N|8|||
-|FDA Recalls & Safety Alerts|sitemap|03:45|www.fda.gov||None|N||||
 |tricare_redstone|domain|04:00|redstone.tricare.mil|Y|https://redstone.tricare.mil/|N|8|||
 |15th Medical Group - Joint Base Pearl Harbor-Hickam|domain|04:00|pearlharborhickam.tricare.mil|Y|https://pearlharborhickam.tricare.mil/|N|8|||
 |US Embassy China|domain|04:00|china.usembassy-china.org.cn|Y|https://china.usembassy-china.org.cn/|N|8|||
-|FDA Tobacco Products|sitemap|04:10|www.fda.gov||None|N||||
 |MED.Navy.mil (navy_med)|domain|04:15|www.med.navy.mil|Y|https://www.med.navy.mil|N|8|||
 |GSA 10x|domain|04:15|10x.gsa.gov|Y|https://10x.gsa.gov/|N|8|||
 |Sandia News Releases|domain|04:15|newsreleases.sandia.gov|Y|https://newsreleases.sandia.gov/|N|8|||
@@ -100,7 +98,6 @@
 |US Air Forces in Europe Air Forces Africa (usafe)|domain|06:28|www.usafe.af.mil|Y|https://www.usafe.af.mil/|N|8|||
 |Dept of Labor (usagov-replacement)|domain|06:30|www.dol.gov|Y|https://www.dol.gov/|N|8||/public-comments/|
 |USA.gov Blog|domain|06:30|blog.usa.gov|Y|https://blog.usa.gov/|N|8|||
-|ARMI (armi)|sitemap|06:32|armi.usgs.gov||None|N||||
 |Navy TTGP (navy_ttgp)|domain|06:35|www.ttgp.navy.mil|Y|https://www.ttgp.navy.mil|N|8|||
 |Dept of Treasury (usagov-replacement)|domain|06:45|home.treasury.gov|Y|https://home.treasury.gov/|N|8|||
 |Blood Stem Cell|domain|06:45|bloodstemcell.hrsa.gov|Y|https://bloodstemcell.hrsa.gov/|N|8|||
@@ -110,7 +107,6 @@
 |The Andrew Rader U.S. Army Health Clinic|domain|07:00|rader.tricare.mil|Y|https://rader.tricare.mil/|N|8|||
 |US Cyber Command|domain|07:00|www.cybercom.mil|Y|https://www.cybercom.mil/|N|8|||
 |EMS (ems)|domain|07:02|www.ems.gov|Y|https://www.ems.gov|N|8|||
-|New depth 8 (mepi.state.gov/ar)|sitemap|07:04|mepi.state.gov||None|N||||
 |US Embassy Bulgaria (dos_emb_eur_bulgaria)|domain|07:05|bg.usembassy.gov|Y|https://bg.usembassy.gov|N|8|||
 |Telehealth.HHS.gov|domain|07:12|telehealth.hhs.gov|Y|https://telehealth.hhs.gov/|N|8|||
 |NIH OxCam (oxcam)|domain|07:14|oxcam.gpp.nih.gov|Y|https://oxcam.gpp.nih.gov|N|8|||
@@ -123,17 +119,13 @@
 |US Bankruptcy Court District of Delaware|domain|07:30|www.deb.uscourts.gov|Y|https://www.deb.uscourts.gov/|N|8|||
 |US Mission to NATO|domain|07:39|nato.usmission.gov|Y|https://nato.usmission.gov/|N|8|||
 |Air Force Inspector General (afpw_afinspectorgeneral)|domain|07:40|www.afinspectorgeneral.af.mil|Y|https://www.afinspectorgeneral.af.mil/|N|8|||
-|SAMHSA Treatment Locator|sitemap|07:55|www.findtreatment.gov||None|Y||||
 |tricare_womack|domain|08:00|womack.tricare.mil|Y|https://womack.tricare.mil/|N|8|||
 |Kirk U.S. Army Medical Health Clinic|domain|08:00|kirk.tricare.mil|Y|https://kirk.tricare.mil/|N|8|||
 |NOAA TPIO (noaa_tpio)|domain|08:03|nosc.noaa.gov|Y|https://nosc.noaa.gov|N|8|||
-|GSA Fleet (gsafleet)|sitemap|08:15|gsafleet.gov||None|Y||||
 |Tesseract AF (HAF/A4L) (usaf_tesseract)|domain|08:18|www.tesseract.af.mil|Y|https://www.tesseract.af.mil/|N|8|||
 |TFTC Istehdaf|domain|08:27|www.tftc-istehdaf.org|Y|https://www.tftc-istehdaf.org/|N|8|||
 |NOAA Satellite Information System (noaasis.noaa.gov)|domain|08:44|www.noaasis.noaa.gov|Y|https://www.noaasis.noaa.gov|N|8|||
-|Grand Forks Air Force Base (afpw_grandforks)|sitemap|08:52|www.grandforks.af.mil||None|N||||
 |US Embassy Pristina (dos_emb_eur_pristina)|domain|08:54|xk.usembassy.gov|Y|https://xk.usembassy.gov|N|8|||
-|www.nsf.gov (usagov-replacement)|sitemap|09:00|www.nsf.gov||None|N||||
 |tricare_briandallgood|domain|09:00|briandallgood.tricare.mil|Y|https://briandallgood.tricare.mil/|N|8|||
 |Barquist Army Health Clinic|domain|09:00|barquist.tricare.mil|Y|https://barquist.tricare.mil/|N|8|||
 |US Embassy The Gambia|domain|09:03|gm.usembassy.gov|Y|https://gm.usembassy.gov/|N|8|||
@@ -164,7 +156,6 @@
 |tricare_paxriver|domain|12:00|paxriver.tricare.mil|Y|https://paxriver.tricare.mil/|N|8|||
 |31st Medical Group - Aviano Air Base|domain|12:00|aviano.tricare.mil|Y|https://aviano.tricare.mil/|N|8|||
 |Air Force Technology Transfer and Transition Program (usaf_aft3)|domain|12:00|www.aft3.af.mil|Y|https://www.aft3.af.mil/|N|8|||
-|dsacms.github.io|sitemap|12:00|dsacms.github.io||['https://dsacms.github.io/ospo-guide/sitemap.xml']|N||||
 |efile.fara.gov|domain|12:10|efile.fara.gov|Y|https://efile.fara.gov/|N|8|||
 |US Embassy Tanzania (dos_emb_afr_tanzania)|domain|12:15|tz.usembassy.gov|Y|https://tz.usembassy.gov|N|8|||
 |Federal Trade Commission (ftc)|domain|12:15|www.ftc.gov|Y|https://www.ftc.gov/|N|8||/system/files/documents/cases/,/sites/default/files/|
@@ -192,7 +183,6 @@
 |tricare_raymondbliss|domain|14:00|raymond-bliss.tricare.mil|Y|https://raymond-bliss.tricare.mil/|N|8|||
 |Navy NWDC (navu_nwdc)|domain|14:02|www.nwdc.usff.navy.mil|Y|https://www.nwdc.usff.navy.mil|N|8|||
 |NORAD (norad)|domain|14:12|www.norad.mil|Y|https://www.norad.mil|N|8|||
-|lhncbc.nlm.nih.gov/newbornscreeningcodes/ (lhncbc.nlm.nih)|sitemap|14:24|lhncbc.nlm.nih.gov||None|N||||
 |US Fire Administration|domain|14:27|www.usfa.fema.gov|Y|https://www.usfa.fema.gov/|N|8|||
 |Air Force Test Center (afpw_aftc)|domain|14:38|www.aftc.af.mil|Y|https://www.aftc.af.mil/|N|8|||
 |tricare_munson|domain|15:00|munson.tricare.mil|Y|https://munson.tricare.mil/|N|8|||
@@ -212,7 +202,6 @@
 |www.dia.mil (defenseintelligenceagency)|domain|16:48|www.dia.mil|Y|https://www.dia.mil/|N|8|||
 |tricare_williambeaumont|domain|17:00|william-beaumont.tricare.mil|Y|https://william-beaumont.tricare.mil/|N|8|||
 |InvasiveSpeciesInfo.gov (USDA NAL)|domain|17:15|www.invasivespeciesinfo.gov|Y|https://www.invasivespeciesinfo.gov|N|8|||
-|US Courts NEP|sitemap|17:18|www.nep.uscourts.gov||None|N||||
 |US Embassy Papua New Guinea|domain|17:19|pg.usembassy.gov|Y|https://pg.usembassy.gov/|N|8|||
 |DAF Learning Services (usaf_aetc)|domain|17:32|daflearning.af.mil|Y|https://daflearning.af.mil/|N|8|||
 |WIC Breastfeeding|domain|17:32|wicbreastfeeding.fns.usda.gov|Y|https://wicbreastfeeding.fns.usda.gov/|N|8|||
@@ -226,7 +215,6 @@
 |US Consulate Curacao (dos_emb_wha_curacao)|domain|18:40|cw.usconsulate.gov|Y|https://cw.usconsulate.gov|N|8|||
 |Wellness At NIH|domain|18:41|wellnessatnih.ors.od.nih.gov|Y|https://wellnessatnih.ors.od.nih.gov/Pages/default.aspx|N|8|||
 |WIC Works|domain|18:47|wicworks.fns.usda.gov|Y|https://wicworks.fns.usda.gov/|N|8|||
-|New depth 8 (osce.usmission.gov/ru)|sitemap|18:55|osce.usmission.gov||None|N||||
 |US Embassy Burkina Faso|domain|18:55|bf.usembassy.gov|Y|https://bf.usembassy.gov/|N|8|||
 |BLM Wild Horses|domain|19:12|wildhorsesonline.blm.gov|Y|https://wildhorsesonline.blm.gov/|N|8|||
 |US Embassy Montenegro (dos_emb_eur_podgorica_me)|domain|19:22|me.usembassy.gov|Y|https://me.usembassy.gov|N|8|||
@@ -234,7 +222,6 @@
 |Army CPEST3|domain|19:45|www.cpest3.army.mil|Y|https://www.cpest3.army.mil/|N|8|||
 |Open Defense (opendgov)|domain|19:49|open.defense.gov|Y|https://open.defense.gov|N|8|||
 |FHWA Environment|domain|19:58|www.environment.fhwa.dot.gov|Y|https://www.environment.fhwa.dot.gov/|N|8|||
-|www.census.gov (usagov-replacement)|sitemap|20:00|www.census.gov||None|N||||
 |Air University (afpw_au)|domain|20:13|www.airuniversity.af.edu|Y|https://www.airuniversity.af.edu/|N|8|||
 |GPS.gov (gps.gov)|domain|20:15|www.gps.gov|Y|https://www.gps.gov|N|8|||
 |Nebraska National Guard (guard_nng)|domain|20:16|ne.ng.mil|Y|https://ne.ng.mil|N|8|||
@@ -244,7 +231,6 @@
 |Navy CSG4 (navy_csg4)|domain|20:49|www.csg4.usff.navy.mil|Y|https://www.csg4.usff.navy.mil|N|8|||
 |Interagency Autism Coordinating Committee (iacc)|domain|21:19|iacc.hhs.gov|Y|https://iacc.hhs.gov|N|8|||
 |DoD LA (dodla)|domain|21:28|la.defense.gov|Y|https://la.defense.gov|N|8|||
-|Army ARCP (army_arcp)|sitemap|21:33|www.arcp.army.mil||None|N||||
 |SSA Ticket to Work|domain|21:42|yourtickettowork.ssa.gov|Y|https://yourtickettowork.ssa.gov/|N|8|||
 |OALM (nih)|domain|22:07|oalm.od.nih.gov|Y|https://oalm.od.nih.gov/|N|8|||
 |16th Air Force (usaf_16af)|domain|22:09|www.16af.af.mil|Y|https://www.16af.af.mil/|N|8|||
@@ -260,7 +246,7 @@
 |1st Infantry Division (army_11d)|domain|23:50|www.1id.army.mil|Y|https://www.1id.army.mil|N|8|||
 
 
-## Monday (239)
+## Monday (235)
 |Name|Spider|Time (UTC)|Domains|Strict|URLs|JS|Depth|Allow Paths|Deny Paths|
 |---|---|---|---|---|---|---|---|---|---|
 |cgaux.org (cgaux)|domain|00:00|www.cgaux.org|Y|https://www.cgaux.org/|N|8|||
@@ -322,7 +308,6 @@
 |US Embassy Armenia (dos_emb_eur_armenia)|domain|06:09|am.usembassy.gov|Y|https://am.usembassy.gov|N|8|||
 |USDA SCINet|domain|06:15|scinet.usda.gov|Y|https://scinet.usda.gov/|N|8|||
 |DoD CERT PMO (dod_certpmo)|domain|06:19|dodcertpmo.defense.gov|Y|https://dodcertpmo.defense.gov|N|8|||
-|VA (usagov-replacement)|sitemap|06:30|www.va.gov||['https://www.va.gov/oig/apps/info/sitemap.aspx', 'https://www.va.gov/sitemap_bva.xml']|N||||
 |SPAN Magazine|domain|06:30|spanmag.state.gov|Y|https://spanmag.state.gov/|N|8|||
 |MRSI (mrsi)|domain|06:36|mrsi.erdc.dren.mil|Y|https://mrsi.erdc.dren.mil|N|8|||
 |www.justthinktwice.gov (jtt)|domain|06:38|www.justthinktwice.gov|Y|https://www.justthinktwice.gov/|N|8|||
@@ -388,7 +373,6 @@
 |Air Force Scientific Advisory Board (sab)|domain|10:09|www.scientificadvisoryboard.af.mil|Y|https://www.scientificadvisoryboard.af.mil/|N|8|||
 |SimpleReport|domain|10:15|www.simplereport.gov|Y|https://www.simplereport.gov/|N|8|||
 |clu-in|domain|10:30|www.clu-in.org|Y|https://www.clu-in.org|N|8|||
-|Legacy Export Portal|sitemap|10:30|legacy.export.gov||None|N||||
 |US Mission to UN Rome|domain|10:45|usunrome.usmission.gov|Y|https://usunrome.usmission.gov/|N|8|||
 |Army MRC Europe (army_mrceurope)|domain|10:47|mrc-europe.army.mil|Y|https://mrc-europe.army.mil|N|8|||
 |NIH Data Science (data_science)|domain|10:51|datascience.nih.gov|Y|https://datascience.nih.gov|N|8|||
@@ -471,14 +455,12 @@
 |Scott Air Force Base (afpw_scott)|domain|18:31|www.scott.af.mil|Y|https://www.scott.af.mil/|N|8|||
 |Army 2ID Korea (army_2idkorea)|domain|18:38|www.2id.korea.army.mil|Y|https://www.2id.korea.army.mil|N|8|||
 |Electronic Loggin Devices|domain|18:41|eld.fmcsa.dot.gov|Y|https://eld.fmcsa.dot.gov/|N|8|||
-|National Centers for Environmental Information (ncei)|sitemap|19:01|www.ncei.noaa.gov||None|N||||
 |Milestone Documents|domain|19:19|www.archives.gov|Y|https://www.archives.gov/milestone-documents/|N|8|www.archives.gov/milestone-documents||
 |oig-files.ssa.gov|domain|19:20|oig-files.ssa.gov|Y|https://oig-files.ssa.gov/|N|8|||
 |U.S. Air Force Recordings (music)|domain|19:23|www.music.af.mil|Y|https://www.music.af.mil/|N|8|||
 |New depth 8 (hk.usconsulate.gov)|domain|19:29|hk.usconsulate.gov|Y|https://hk.usconsulate.gov|N|8|||
 |TechFAR Hub (techfarhub.usds.gov)|domain|19:31|techfarhub.usds.gov|Y|https://techfarhub.usds.gov|N|8|||
 |US Embassy Philippines|domain|19:33|ph.usembassy.gov|Y|https://ph.usembassy.gov/|N|8|||
-|FEMA Training (usagov-replacement)|sitemap|19:42|training.fema.gov||None|N||||
 |FCA (fca)|domain|19:58|www.fca.gov|Y|https://www.fca.gov|N|8|||
 |National Museum of the USAF (museum)|domain|20:18|www.nationalmuseum.af.mil|Y|https://www.nationalmuseum.af.mil/|N|8|||
 |Employer.gov|domain|20:20|www.employer.gov|Y|https://www.employer.gov/|N|8|||
@@ -504,7 +486,7 @@
 |EBCCP Cancer Control (ebccp.cancercontrol.cancer.gov)|domain|23:29|ebccp.cancercontrol.cancer.gov|Y|https://ebccp.cancercontrol.cancer.gov|N|8|||
 
 
-## Tuesday (235)
+## Tuesday (231)
 |Name|Spider|Time (UTC)|Domains|Strict|URLs|JS|Depth|Allow Paths|Deny Paths|
 |---|---|---|---|---|---|---|---|---|---|
 |Minot Air Force Base (minot)|domain|00:00|www.minot.af.mil|Y|https://www.minot.af.mil/|N|8|||
@@ -701,9 +683,6 @@
 |Joint Base Anacostia-Bolling (joint_jbab)|domain|18:45|www.jbab.jb.mil|Y|https://www.jbab.jb.mil|N|8|||
 |Air Force Trademark and Licensing Program (afpw_trademark)|domain|18:55|www.trademark.af.mil|Y|https://www.trademark.af.mil/|N|8|||
 |NG Massachusetts (ng_massachusetts)|domain|19:02|campedwards.ng.mil|Y|https://campedwards.ng.mil|N|8|||
-|Global Monitoring Laboratory (gml)|sitemap|19:05|gml.noaa.gov||None|N||||
-|Physical Sciences Laboratory (psl)|sitemap|19:10|psl.noaa.gov||None|N||||
-|Great Lakes Environmental Research Laboratory (glerl)|sitemap|19:11|www.glerl.noaa.gov||None|N||||
 |www.commerce.gov (usagov-replacement)|domain|19:30|www.commerce.gov|Y|https://www.commerce.gov/|N|8|||
 |Travis Air Force Base (afpw_travis)|domain|19:37|www.travis.af.mil|Y|https://www.travis.af.mil/|N|8|||
 |US Embassy Riga (dos_emb_eur_riga)|domain|19:39|lv.usembassy.gov|Y|https://lv.usembassy.gov|N|8|||
@@ -740,11 +719,10 @@
 |HUD Archives (archives.hud.gov)|domain|23:21|archives.hud.gov|Y|https://archives.hud.gov|N|8|||
 |www.weather.gov (usagov-replacement)|domain|23:23|www.weather.gov|Y|https://www.weather.gov/|N|8|||
 |NG VNGFP (ng_vngfp)|domain|23:30|www.ngfamily.vt.gov|Y|https://www.ngfamily.vt.gov|N|8|||
-|171st ARW, Pennsylvania ANG (afpw_171arw)|sitemap|23:36|www.171arw.ang.af.mil||None|N||||
 |McConnell Air Force Base (afpw_mcconnell)|domain|23:48|www.mcconnell.af.mil|Y|https://www.mcconnell.af.mil/|N|8|||
 
 
-## Wednesday (241)
+## Wednesday (232)
 |Name|Spider|Time (UTC)|Domains|Strict|URLs|JS|Depth|Allow Paths|Deny Paths|
 |---|---|---|---|---|---|---|---|---|---|
 |www.fec.gov (usagov-replacement)|domain|00:00|www.fec.gov|Y|https://www.fec.gov/|N|8|||
@@ -771,7 +749,6 @@
 |US Embassy Romania (dos_emb_eur_romania_ro)|domain|02:11|ro.usembassy.gov|Y|https://ro.usembassy.gov|N|8|||
 |US Embassy Austria|domain|02:22|at.usembassy.gov|Y|https://at.usembassy.gov/|N|8|||
 |hoover.archives.gov (hoover.archives)|domain|02:24|hoover.archives.gov|Y|https://hoover.archives.gov/|N|8|||
-|www.glerl.noaa.gov/blog/ (www.glerl.noaa)|sitemap|02:24|www.glerl.noaa.gov||None|N||||
 |USDA Farm to School Census|domain|02:30|farmtoschoolcensus.fns.usda.gov|Y|https://farmtoschoolcensus.fns.usda.gov/|N|8|||
 |Goodfellow Air Force Base (goodfellow)|domain|02:46|www.goodfellow.af.mil|Y|https://www.goodfellow.af.mil/|N|8|||
 |MedlinePlus Magazine|domain|02:48|magazine.medlineplus.gov|Y|https://magazine.medlineplus.gov/|N|8|||
@@ -809,7 +786,6 @@
 |jfsc.ndu.edu (nduedu)|domain|06:04|jfsc.ndu.edu|Y|https://jfsc.ndu.edu/|N|8|||
 |www.dla.mil (usagov-replacement)|domain|06:06|www.dla.mil|Y|https://www.dla.mil/|N|8|||
 |www.tsp.gov (usagov-replacement)|domain|06:12|www.tsp.gov|Y|https://www.tsp.gov/|N|8|||
-|www.nrl.navy.mil (nav_nrl)|sitemap|06:13|www.nrl.navy.mil||None|N||||
 |DoD OGC (dod_ogc)|domain|06:26|ogc.osd.mil|Y|https://ogc.osd.mil|N|8|||
 |Ellsworth Air Force Base (ellsworth)|domain|06:28|www.ellsworth.af.mil|Y|https://www.ellsworth.af.mil/|N|8|||
 |Grants.gov (usagov-replacement)|domain|06:30|www.grants.gov|Y|https://www.grants.gov/|N|8|||
@@ -827,7 +803,6 @@
 |Eielson Air Force Base (eielson)|domain|07:23|www.eielson.af.mil|Y|https://www.eielson.af.mil/|N|8|||
 |Fairchild Air Force Base (afpw_fairchild)|domain|07:28|www.fairchild.af.mil|Y|https://www.fairchild.af.mil/|N|8|||
 |US Embassy Moscow (dos_emb_eur_moscow)|domain|07:29|ru.usembassy.gov|Y|https://ru.usembassy.gov|N|8|||
-|Office of Natural Resources Revenue|sitemap|07:30|www.onrr.gov||None|Y||||
 |Navy Amphibious 7th Fleet (navy_amphib7)|domain|07:38|www.amphib7flt.navy.mil|Y|https://www.amphib7flt.navy.mil|N|8|||
 |GET.gov|domain|07:38|get.gov|Y|https://get.gov/|N|8|||
 |US Embassy Uruguay|domain|07:48|uy.usembassy.gov|Y|https://uy.usembassy.gov/|N|8|||
@@ -871,7 +846,6 @@
 |Europe District (europe_district)|domain|11:00|www.nau.usace.army.mil|Y|https://www.nau.usace.army.mil|N|8|||
 |ismo.ndu.edu (nduedu)|domain|11:01|ismo.ndu.edu|Y|https://ismo.ndu.edu/|N|8|||
 |mx.usembassy.gov (usagov-replacement)|domain|11:22|mx.usembassy.gov|Y|https://mx.usembassy.gov/|N|8|||
-|127th Wing, Michigan Air National Guard (afpw_127wg)|sitemap|11:27|www.127wg.ang.af.mil||None|N||||
 |Federal Identity Management|domain|11:30|www.idmanagement.gov|Y|https://www.idmanagement.gov/|N|8|||
 |www.dcpas.osd.mil (usagov-replacement)|domain|11:49|www.dcpas.osd.mil|Y|https://www.dcpas.osd.mil/|N|8|||
 |Office of Financial Research (ofr)|domain|11:50|www.financialresearch.gov|Y|https://www.financialresearch.gov|N|8|||
@@ -886,7 +860,6 @@
 |health.nih.gov|domain|12:03|health.nih.gov|Y|https://health.nih.gov/|N|8|||
 |USDA Food Buying Guide|domain|12:05|foodbuyingguide.fns.usda.gov|Y|https://foodbuyingguide.fns.usda.gov/|N|8|||
 |www.eia.gov (usagov-replacement)|domain|12:12|www.eia.gov|Y|https://www.eia.gov/|N|8|||
-|www.acq.osd.mil/asda/dpc/|sitemap|12:20|www.acq.osd.mil||None|N||||
 |Altus Air Force Base (afpw_altus)|domain|12:21|www.altus.af.mil|Y|https://www.altus.af.mil/|N|8|||
 |Chief Technologist DSB (chieftechnologist)|domain|12:39|dsb.cto.mil|Y|https://dsb.cto.mil|N|8|||
 |www.bia.gov (usagov-replacement)|domain|12:48|www.bia.gov|Y|https://www.bia.gov/|N|8|||
@@ -900,7 +873,6 @@
 |Joint Base Andrews (afpw_andrews)|domain|13:03|www.jba.af.mil|Y|https://www.jba.af.mil/|N|8|||
 |nida.nih.gov (usagov-replacement)|domain|13:13|nida.nih.gov|Y|https://nida.nih.gov/|N|8|||
 |FoodSafety.gov|domain|13:20|www.foodsafety.gov|Y|https://www.foodsafety.gov/|N|8|||
-|NIH Library (nih)|sitemap|13:23|www.nihlibrary.nih.gov||None|N||||
 |US Courts ILSP|domain|13:26|www.ilsp.uscourts.gov|Y|https://www.ilsp.uscourts.gov/|N|8|||
 |Albuquerque District (albuquerque_district)|domain|13:33|www.spa.usace.army.mil|Y|https://www.spa.usace.army.mil|N|8|||
 |Army USANCA (army_usanca)|domain|13:39|www.usanca.army.mil|Y|https://www.usanca.army.mil|N|8|||
@@ -909,7 +881,6 @@
 |th.usembassy.gov (usagov-replacement)|domain|13:47|th.usembassy.gov|Y|https://th.usembassy.gov/|N|8|||
 |Columbus Air Force Base (columbus)|domain|13:51|www.columbus.af.mil|Y|https://www.columbus.af.mil/|N|8|||
 |capstone.ndu.edu (nduedu)|domain|13:59|capstone.ndu.edu|Y|https://capstone.ndu.edu/|N|8|||
-|www.navsea.navy.mil (usagov-replacement)|sitemap|14:00|www.navsea.navy.mil||None|N||||
 |tricare_lyster|domain|14:00|lyster.tricare.mil|Y|https://lyster.tricare.mil/|N|8|||
 |US Embassy Kuwait|domain|14:05|kw.usembassy.gov|Y|https://kw.usembassy.gov/|N|8|||
 |lhncbc.nlm.nih.gov/newbornscreeningcodes/ (lhncbc.nlm.nih)|domain|14:24|lhncbc.nlm.nih.gov|Y|https://lhncbc.nlm.nih.gov/newbornscreeningcodes/|N|8|lhncbc.nlm.nih.gov/newbornscreeningcodes||
@@ -927,7 +898,6 @@
 |tricare_ireland|domain|16:00|ireland.tricare.mil|Y|https://ireland.tricare.mil/|N|8|||
 |FEMA GIS Portal|domain|16:05|gis.fema.gov|Y|https://gis.fema.gov/|N|8|||
 |NIH History (nih_history)|domain|16:12|history.nih.gov|Y|https://history.nih.gov|N|8|||
-|Quality Payment Program|sitemap|16:17|qpp.cms.gov,qpp-cm-prod-content.s3.amazonaws.com||None|Y||||
 |US Courts NED|domain|16:20|www.ned.uscourts.gov|Y|https://www.ned.uscourts.gov/|N|8|||
 |Boards (boards1)|domain|16:37|boards.law.af.mil|Y|https://boards.law.af.mil/|N|8|||
 |Reclamation Newsroom (reclamationnewsroom)|domain|16:45|www.usbr.gov|Y|https://www.usbr.gov|N|8|||
@@ -962,7 +932,6 @@
 |www.census.gov (usagov-replacement)|domain|20:00|www.census.gov|Y|https://www.census.gov/|N|10|||
 |www.cob.uscourts.gov|domain|20:01|www.cob.uscourts.gov|Y|https://www.cob.uscourts.gov/|N|8|||
 |National Health Service Corps|domain|20:12|nhsc.hrsa.gov|Y|https://nhsc.hrsa.gov/|N|8|||
-|USACE Seattle District (usace_all)|sitemap|20:18|www.nws.usace.army.mil||None|N||||
 |Far East District (far_east_district)|domain|20:40|www.pof.usace.army.mil|Y|https://www.pof.usace.army.mil|N|8|||
 |Dover Air Force Base (afpw_dover)|domain|20:43|www.dover.af.mil|Y|https://www.dover.af.mil/|N|8|||
 |Space Systems Command (dod_ssc)|domain|20:50|www.ssc.spaceforce.mil|Y|https://www.ssc.spaceforce.mil|N|8|||
@@ -990,12 +959,11 @@
 |Army 2nd Signal Brigade (army_2sigbde)|domain|23:52|www.2sigbde.army.mil|Y|https://www.2sigbde.army.mil|N|8|||
 
 
-## Thursday (249)
+## Thursday (234)
 |Name|Spider|Time (UTC)|Domains|Strict|URLs|JS|Depth|Allow Paths|Deny Paths|
 |---|---|---|---|---|---|---|---|---|---|
 |niccs.cisa.gov (niccs.cisa)|domain|00:00|niccs.cisa.gov|Y|https://niccs.cisa.gov/|N|8|||
 |j1visa.state.gov (usagov-replacement)|domain|00:12|j1visa.state.gov|Y|https://j1visa.state.gov/|N|8|||
-|FTC Consumer Advice (consumer)|sitemap|00:15|consumer.ftc.gov||None|N||||
 |NEHRP (nehrp_gov)|domain|00:20|www.nehrp.gov|Y|https://www.nehrp.gov|N|8|||
 |www.news.uscg.mil (uscg_news)|domain|00:51|www.news.uscg.mil|Y|https://www.news.uscg.mil/|N|8|||
 |DCTC Search (dctc-search)|domain|00:53|dctc.mil|Y|https://dctc.mil|N|8|||
@@ -1008,20 +976,16 @@
 |Vote.gov (vote_bn)|domain|01:32|vote.gov|Y|https://vote.gov|N|8|||
 |NIH NIEHS (usagov-replacement)|domain|01:42|www.niehs.nih.gov|Y|https://www.niehs.nih.gov/|N|8|||
 |www.dcms.uscg.mil (uscg_all)|domain|01:50|www.dcms.uscg.mil|Y|https://www.dcms.uscg.mil/|N|8|||
-|New depth 8 (ait.org.tw/zhtw)|sitemap|01:59|ait.org.tw||None|N||||
 |tricare_camplejeune|domain|02:00|camp-lejeune.tricare.mil|Y|https://camp-lejeune.tricare.mil/|N|8|||
 |Stop Fakes (trade.gov)|domain|02:05|www.stopfakes.gov|Y|https://www.stopfakes.gov|N|8|||
-|Training Exchange (Trainex)|sitemap|02:15|www.trainex.org||None|N||||
 |Army Cyber (ar_cyber)|domain|02:15|cyber.army.mil|Y|https://cyber.army.mil|N|8|||
 |StudentAid.gov (usagov_en_az)|sitemap|02:22|studentaid.gov||None|N||||
 |EXIM Bank Learning Center|domain|02:27|grow.exim.gov|Y|https://grow.exim.gov/|N|8|||
 |Army Japan (army_japan)|domain|02:32|www.usarj.army.mil|Y|https://www.usarj.army.mil|N|8|||
 |Common Access Card (usagov-replacement)|domain|02:42|www.cac.mil|Y|https://www.cac.mil/|N|8|||
-|Whiteman Air Force Base (whiteman)|sitemap|02:46|www.whiteman.af.mil||None|N||||
 |www.dco.uscg.mil (uscg_all)|domain|02:49|www.dco.uscg.mil|Y|https://www.dco.uscg.mil/|N|8|||
 |tricare_lemoore|domain|03:00|lemoore.tricare.mil|Y|https://lemoore.tricare.mil/|N|8|||
 |www.faa.gov (usagov-replacement)|domain|03:06|www.faa.gov|Y|https://www.faa.gov/|N|8|||
-|9/11 Commission Report|sitemap|03:29|govinfo.library.unt.edu||None|N||||
 |Navy OTEV (navy_otev)|domain|03:32|www.optevfor.navy.mil|Y|https://www.optevfor.navy.mil|N|8|||
 |ANG AFRC Command Test Center (afpw_aatc)|domain|03:41|www.aatc.ang.af.mil|Y|https://www.aatc.ang.af.mil/|N|8|||
 |ods.od.nih.gov (usagov-replacement)|domain|03:42|ods.od.nih.gov|Y|https://ods.od.nih.gov/|N|8|||
@@ -1032,7 +996,6 @@
 |US Embassy Uzbekistan (dos_emb_csa_uzbekistan)|domain|04:02|uz.usembassy.gov|Y|https://uz.usembassy.gov|N|8|||
 |tech.nih.gov|domain|04:04|tech.nih.gov|Y|https://tech.nih.gov/|N|8|||
 |Navy EWTGPAC (navy_ewtgpac)|domain|04:11|www.ewtgpac.navy.mil|Y|https://www.ewtgpac.navy.mil|N|8|||
-|Securities and Exchange Commission|sitemap|04:17|www.sec.gov||None|N||||
 |NIH Healthy Eating|domain|04:18|healthyeating.nhlbi.nih.gov|Y|https://healthyeating.nhlbi.nih.gov/|N|8|||
 |www.ams.usda.gov (usagov-replacement)|domain|04:22|www.ams.usda.gov|Y|https://www.ams.usda.gov/|N|8|||
 |Alternative Dispute Resolution (afpw_adr)|domain|04:23|www.adr.af.mil|Y|https://www.adr.af.mil/|N|8|||
@@ -1042,21 +1005,17 @@
 |beta.nih.gov|domain|04:50|beta.nih.gov|Y|https://beta.nih.gov/|N|8|||
 |tricare_annapolis|domain|05:00|annapolis.tricare.mil|Y|https://annapolis.tricare.mil/|N|8|||
 |NIH MD-PhD (md-phd)|domain|05:00|mdphd.gpp.nih.gov|Y|https://mdphd.gpp.nih.gov|N|8|||
-|Administrative Resource Center|sitemap|05:00|arc.fiscal.treasury.gov||['https://arc.fiscal.treasury.gov/s/sitemap-view-1.xml']|Y||||
 |jp.usembassy.gov (usagov-replacement)|domain|05:22|jp.usembassy.gov|Y|https://jp.usembassy.gov/|N|8|||
 |Air Force Safety Center|domain|05:23|www.safety.af.mil|Y|https://www.safety.af.mil/|N|8|||
 |americanenglish.state.gov (usagov-replacement)|domain|05:32|americanenglish.state.gov|Y|https://americanenglish.state.gov/|N|8|||
 |Aviano Air Base (aviano)|domain|05:32|www.aviano.af.mil|Y|https://www.aviano.af.mil/|N|8|||
-|Department of Education Sites|sitemap|05:32|sites.ed.gov||None|N||||
 |Department of Health and Human Services|domain|05:33|www.hhs.gov|Y|https://www.hhs.gov/|N|8|||
 |Army Ordnance (ord)|domain|05:41|goordnance.army.mil|Y|https://goordnance.army.mil|N|8|||
 |Air Force Global Strike Command (afpw_afgsc)|domain|05:47|www.afgsc.af.mil|Y|https://www.afgsc.af.mil/|N|8|||
 |www.atlanticarea.uscg.mil (uscg_all)|domain|05:47|www.atlanticarea.uscg.mil|Y|https://www.atlanticarea.uscg.mil/|N|8|||
 |Office of Surface Mining (osm)|domain|05:51|www.osmre.gov|Y|https://www.osmre.gov|N|8|||
 |Air Force Historical Research Agency (afpw_afhra)|domain|06:28|www.dafhistory.af.mil|Y|https://www.dafhistory.af.mil/|N|8|||
-|National Eye Institute (www.nei.nih.gov)|sitemap|06:28|www.nei.nih.gov||None|N||||
 |Air Reserve Personnel Center (arpc)|domain|06:28|www.arpc.afrc.af.mil|Y|https://www.arpc.afrc.af.mil/|N|8|||
-|Dept of Labor (usagov-replacement)|sitemap|06:30|www.dol.gov||None|N||||
 |VA (usagov-replacement)|domain|06:30|www.va.gov|Y|https://www.va.gov/|N|8|||
 |www.spaceforce.mil (usagov-replacement)|domain|06:32|www.spaceforce.mil|Y|https://www.spaceforce.mil/|N|8|||
 |Navy C7F (navy_c7f)|domain|06:33|www.c7f.navy.mil|Y|https://www.c7f.navy.mil|N|8|||
@@ -1071,7 +1030,6 @@
 |HIRE Vets Medallion Program|domain|07:15|www.hirevets.gov|Y|https://www.hirevets.gov/|N|8|||
 |National Security Agency|domain|07:15|www.nsa.gov|Y|https://www.nsa.gov/|N|8|||
 |MyMoney.gov|domain|07:15|www.mymoney.gov|Y|https://www.mymoney.gov/|N|8|||
-|PACOM (dod_pacom)|sitemap|07:18|www.pacom.mil||None|N||||
 |National Institute on Minority Health and Health Disparities (NIMHD) (www.nimhd.nih.gov)|domain|07:23|www.nimhd.nih.gov|Y|https://www.nimhd.nih.gov/|N|8|||
 |Arnold Air Force Base (arnold)|domain|07:23|www.arnold.af.mil|Y|https://www.arnold.af.mil/|N|8|||
 |OCIO (ocio)|domain|07:27|ocio.nih.gov|Y|https://ocio.nih.gov|N|8|||
@@ -1150,16 +1108,13 @@
 |Air Mobility Command (amc)|domain|12:00|www.amc.af.mil|Y|https://www.amc.af.mil/|N|8|||
 |NICHD Annual Report (nichd_dir)|domain|12:01|annualreport.nichd.nih.gov|Y|https://annualreport.nichd.nih.gov|N|8|||
 |177th Fighter Wing, New Jersey ANG (afpw_177fw)|domain|12:03|www.177fw.ang.af.mil|Y|https://www.177fw.ang.af.mil/|N|8|||
-|efile.fara.gov|sitemap|12:10|efile.fara.gov||['https://efile.fara.gov/sitemap.xml']|N||||
 |Strategic Intelligence (si)|domain|12:15|www.si.mil|Y|https://www.si.mil/|N|8|||
-|Federal Trade Commission (ftc)|sitemap|12:15|www.ftc.gov||None|N||||
 |www.unemployment.gov|domain|12:40|www.unemployment.gov|Y|https://www.unemployment.gov/|N|8|||
 |Lawrence Berkeley National Lab|domain|12:41|www.lbl.gov|Y|https://www.lbl.gov/|N|8|||
 |178th Wing, Ohio Air National Guard (afpw_178fw)|domain|12:45|www.178wing.ang.af.mil|Y|https://www.178wing.ang.af.mil/|N|8|||
 |FHWA International Programs|domain|12:53|international.fhwa.dot.gov|Y|https://international.fhwa.dot.gov/|N|8|||
 |Missouri National Guard (ng_moguard)|domain|12:58|www.moguard.ngb.mil|Y|https://www.moguard.ngb.mil|N|8|||
 |EIA Information Resources|domain|13:17|ir.eia.gov|Y|https://ir.eia.gov/|N|8|||
-|FDA Food and Nutrition Administration|sitemap|13:26|www.fna.usda.gov||None|N||||
 |2017-2021.state.gov (usagov-replacement)|domain|13:32|2017-2021.state.gov|Y|https://2017-2021.state.gov/|N|8|||
 |www.msha.gov (usagov-replacement)|domain|13:32|www.msha.gov|Y|https://www.msha.gov/|N|8|||
 |Memphis District (memphis_district)|domain|13:40|www.mvm.usace.army.mil|Y|https://www.mvm.usace.army.mil|N|8|||
@@ -1188,7 +1143,6 @@
 |www.gsa.gov (usagov-replacement)|sitemap|16:15|www.gsa.gov||None|N||||
 |Navy C3F (navy_c3f)|domain|16:29|www.c3f.navy.mil|Y|https://www.c3f.navy.mil|N|8|||
 |www.shaw.af.mil (usagov-replacement)|domain|16:32|www.shaw.af.mil|Y|https://www.shaw.af.mil/|N|8|||
-|Great Lakes Division (greatlakes_div)|sitemap|16:36|www.lrd.usace.army.mil||None|N||||
 |www.southcom.mil (dod_southcom)|domain|16:40|www.southcom.mil|Y|https://www.southcom.mil/|N|8|||
 |New depth 8 (sz.usembassy.gov)|domain|16:40|sz.usembassy.gov|Y|https://sz.usembassy.gov/|N|8|||
 |data.nih.gov|domain|16:43|data.nih.gov|Y|https://data.nih.gov/|N|8|||
@@ -1244,7 +1198,7 @@
 |WRAIR (wrair)|domain|23:53|wrair.health.mil|Y|https://wrair.health.mil|N|8|||
 
 
-## Friday (248)
+## Friday (240)
 |Name|Spider|Time (UTC)|Domains|Strict|URLs|JS|Depth|Allow Paths|Deny Paths|
 |---|---|---|---|---|---|---|---|---|---|
 |Buckley Space Force Base (buckley)|domain|00:27|www.buckley.spaceforce.mil|Y|https://www.buckley.spaceforce.mil|N|8|||
@@ -1293,7 +1247,6 @@
 |US Embassy Estonia (dos_emb_eur_estonia)|domain|05:49|ee.usembassy.gov|Y|https://ee.usembassy.gov|N|8|||
 |tricare_scott|domain|06:00|scott.tricare.mil|Y|https://scott.tricare.mil/|N|8|||
 |www.roc.noaa.gov (nws.noaa.gov)|domain|06:00|www.roc.noaa.gov|Y|https://www.roc.noaa.gov/|N|8|||
-|Navy All Hands Magazine|sitemap|06:00|allhands.navy.mil||None|Y||||
 |Navy CPRW1 (navy_cprw1)|domain|06:01|www.cprw1.navy.mil|Y|https://www.cprw1.navy.mil|N|8|||
 |141st Air Refueling Wing, Washington ANG (afpw_141arw)|domain|06:10|www.141arw.ang.af.mil|Y|https://www.141arw.ang.af.mil/|N|8|||
 |girlshealth.gov|domain|06:15|girlshealth.gov|Y|https://girlshealth.gov/|N|8|||
@@ -1318,11 +1271,9 @@
 |144th Fighter Wing, California Air National Guard (afpw_144fw)|domain|08:16|www.144fw.ang.af.mil|Y|https://www.144fw.ang.af.mil/|N|8|||
 |Office of DNI|domain|08:20|www.odni.gov|Y|https://www.odni.gov/|N|8|||
 |US Embassy Juba (dos_emb_afr_juba)|domain|08:28|ss.usembassy.gov|Y|https://ss.usembassy.gov|N|8|||
-|NOAA CoastWatch|sitemap|08:30|coastwatch.noaa.gov||None|N||||
 |US Embassy Hungary|domain|08:33|hu.usembassy.gov|Y|https://hu.usembassy.gov/|N|8|||
 |DoD JTF GTMO (dod_jtfgtmo)|domain|08:34|www.jtfgtmo.southcom.mil|Y|https://www.jtfgtmo.southcom.mil|N|8|||
 |NOAA HMS Permits (nmfs.noaa.gov)|domain|08:38|hmspermits.noaa.gov|Y|https://hmspermits.noaa.gov|N|8|||
-|American Forces Network|sitemap|08:40|www.afn.mil||['https://www.afn.mil/DesktopModules/SiteData/SiteMap.ashx']|N||||
 |VA Veteran Training|domain|08:55|www.veterantraining.va.gov|Y|https://www.veterantraining.va.gov/|N|8|||
 |145th Airlift Wing, North Carolina ANG (afpw_145aw)|domain|08:58|www.145aw.ang.af.mil|Y|https://www.145aw.ang.af.mil/|N|8|||
 |tricare_ramstein|domain|09:00|ramstein.tricare.mil|Y|https://ramstein.tricare.mil/|N|8|||
@@ -1330,7 +1281,6 @@
 |firstnet|domain|09:15|www.firstnet.gov|Y|https://www.firstnet.gov/|N|8|||
 |Army North (army_usarmynorth)|domain|09:21|www.arnorth.army.mil|Y|https://www.arnorth.army.mil|N|8|||
 |www.bootcamp.navy.mil (nect_boot)|domain|09:28|www.bootcamp.navy.mil|Y|https://www.bootcamp.navy.mil/|N|8|||
-|VA HERC Research|sitemap|09:30|www.herc.research.va.gov||None|N||||
 |Navy USFF (navy_usff)|domain|09:31|www.usff.navy.mil|Y|https://www.usff.navy.mil|N|8|||
 |146th Airlift Wing, California ANG (afpw_146aw)|domain|09:40|www.146aw.ang.af.mil|Y|https://www.146aw.ang.af.mil/|N|8|||
 |tricare_82mg|domain|10:00|sheppard.tricare.mil|Y|https://sheppard.tricare.mil/|N|8|||
@@ -1392,7 +1342,6 @@
 |NSF NCSES Data|domain|15:52|ncsesdata.nsf.gov|Y|https://ncsesdata.nsf.gov/|N|8|||
 |157th ARW, New Hampshire ANG (afpw_157arw)|domain|15:56|www.157arw.ang.af.mil|Y|https://www.157arw.ang.af.mil/|N|8|||
 |tricare_luke|domain|16:00|luke.tricare.mil|Y|https://luke.tricare.mil/|N|8|||
-|BARDA DRIVE (barda_drive)|sitemap|16:05|drive.hhs.gov||None|N||||
 |USDA Nutrition Evidence Systematic Review|domain|16:06|nesr.usda.gov|Y|https://nesr.usda.gov/|N|8|||
 |Office of the Comptroller of the Currency (occ)|domain|16:15|www.occ.gov|Y|https://www.occ.gov/|N|8|||
 |kh.usembassy.gov (dos_emb_eap_cambodia)|domain|16:23|kh.usembassy.gov|Y|https://kh.usembassy.gov/|N|8|||
@@ -1457,11 +1406,9 @@
 |OMAO (omao)|domain|19:19|www.omao.noaa.gov|Y|https://www.omao.noaa.gov/|N|8|||
 |Coastwatch (coastwatch)|domain|19:19|coastwatch.glerl.noaa.gov|Y|https://coastwatch.glerl.noaa.gov/|N|8|||
 |Geodesy (geodesy)|domain|19:19|geodesy.noaa.gov|Y|https://geodesy.noaa.gov/|N|8|||
-|Milestone Documents|sitemap|19:19|www.archives.gov||None|N||||
 |Ocean Acidification (oceanacidification)|domain|19:20|oceanacidification.noaa.gov|Y|https://oceanacidification.noaa.gov/|N|8|||
 |Nautical Charts (nauticalcharts)|domain|19:20|nauticalcharts.noaa.gov|Y|https://nauticalcharts.noaa.gov/|N|8|||
 |Coral Reef Watch (coralreefwatch)|domain|19:20|coralreefwatch.noaa.gov|Y|https://coralreefwatch.noaa.gov/|N|8|||
-|oig-files.ssa.gov|sitemap|19:20|oig-files.ssa.gov||['https://oig-files.ssa.gov/sitemap.xml']|N||||
 |Geophysical Fluid Dynamics Laboratory (gfdl)|domain|19:21|www.gfdl.noaa.gov|Y|https://www.gfdl.noaa.gov/|N|8|||
 |NSD RDC (nsd)|domain|19:21|nsd.rdc.noaa.gov|Y|https://nsd.rdc.noaa.gov/|N|8|||
 |Global Ocean (globalocean)|domain|19:22|globalocean.noaa.gov|Y|https://globalocean.noaa.gov/|N|8|||
@@ -1489,7 +1436,6 @@
 |NTIA (bbusa)|domain|22:52|www.ntia.gov|Y|https://www.ntia.gov|N|8|||
 |169th Fighter Wing (afpw_169fw)|domain|22:54|www.169fw.ang.af.mil|Y|https://www.169fw.ang.af.mil/|N|8|||
 |pclt.defense.gov (dod_pclt)|domain|23:18|pclt.defense.gov|Y|https://pclt.defense.gov/|N|8|||
-|EBCCP Cancer Control (ebccp.cancercontrol.cancer.gov)|sitemap|23:29|ebccp.cancercontrol.cancer.gov||None|N||||
 |DoD JTNC (dod_jtnc)|domain|23:35|www.jtnc.mil|Y|https://www.jtnc.mil|N|8|||
 |171st ARW, Pennsylvania ANG (afpw_171arw)|domain|23:36|www.171arw.ang.af.mil|Y|https://www.171arw.ang.af.mil/|N|8||/Resiliency-Team/|
 |Sandia RTC|domain|23:41|rtc.sandia.gov|Y|https://rtc.sandia.gov/|N|8|||
@@ -1497,7 +1443,7 @@
 |DOS Embassy Comoros (dos_emb_afr_comoros)|domain|23:54|km.usembassy.gov|Y|https://km.usembassy.gov|N|8|||
 
 
-## Saturday (247)
+## Saturday (237)
 |Name|Spider|Time (UTC)|Domains|Strict|URLs|JS|Depth|Allow Paths|Deny Paths|
 |---|---|---|---|---|---|---|---|---|---|
 |New depth 8 (151wg.af.mil)|domain|00:17|www.151wg.af.mil|Y|https://www.151wg.af.mil/|N|8|||
@@ -1505,7 +1451,6 @@
 |Navy CSP (navy_csp)|domain|00:46|www.csp.navy.mil|Y|https://www.csp.navy.mil|N|8|||
 |tricare_fewarren|domain|01:00|fewarren.tricare.mil|Y|https://fewarren.tricare.mil/|N|8|||
 |92nd Medical Group - Fairchild Air Force Base|domain|01:00|fairchild.tricare.mil|Y|https://fairchild.tricare.mil/|N|8|||
-|US Bankruptcy Court TNEB|sitemap|01:09|www.tneb.uscourts.gov||None|N||||
 |Natural Gas Vehicle Buyer Cooperative|domain|01:12|ngvbcc.org|Y|https://ngvbcc.org/|N|8|||
 |US Embassy Luxembourg|domain|01:16|lu.usembassy.gov|Y|https://lu.usembassy.gov/|N|8|||
 |USAASC Development (usaascdev)|domain|01:28|asc.army.mil|Y|https://asc.army.mil|N|8|||
@@ -1517,7 +1462,6 @@
 |NIH IRP|domain|01:55|irp.nida.nih.gov|Y|https://irp.nida.nih.gov/|N|8|||
 |tricare_elmendorfrichardson|domain|02:00|elmendorfrichardson.tricare.mil|Y|https://elmendorfrichardson.tricare.mil/|N|8|||
 |8th Medical Group - Kunsan Air Base|domain|02:00|kunsan.tricare.mil|Y|https://kunsan.tricare.mil/|N|8|||
-|DOD HPC Centers|sitemap|02:00|centers.hpc.mil||None|N||||
 |DCSA.mil (dod_dcsa)|domain|02:15|www.dcsa.mil|Y|https://www.dcsa.mil|N|8|||
 |New depth 8 (168wg.ang.af.mil)|domain|02:16|www.168wg.ang.af.mil|Y|https://www.168wg.ang.af.mil/|N|8|||
 |Navy JRM (navy_jrm)|domain|02:22|jrm.cnic.navy.mil|Y|https://jrm.cnic.navy.mil|N|8|||
@@ -1528,7 +1472,6 @@
 |37th Training Wing (37trw)|domain|02:46|www.37trw.af.mil|Y|https://www.37trw.af.mil/|N|8|||
 |tricare_beale|domain|03:00|beale.tricare.mil|Y|https://beale.tricare.mil/|N|8|||
 |87th Medical Group - Joint Base McGuire-Dix-Lakehurst|domain|03:00|mcguiredixlakehurst.tricare.mil|Y|https://mcguiredixlakehurst.tricare.mil/|N|8|||
-|Limited English Proficiency|sitemap|03:01|www.justice.gov||None|N||||
 |111th Attack Wing (afpw_111fw)|domain|03:05|www.111attackwing.ang.af.mil|Y|https://www.111attackwing.ang.af.mil/|N|8|||
 |NWCG.gov (nwcg)|domain|03:15|www.nwcg.gov|Y|https://www.nwcg.gov|N|8|||
 |Clean Cities Energy (cleancities.energy.gov)|domain|03:15|cleancities.energy.gov|Y|https://cleancities.energy.gov|N|8|||
@@ -1547,7 +1490,6 @@
 |115th Fighter Wing (afpw_115fw)|domain|04:29|www.115fw.ang.af.mil|Y|https://www.115fw.ang.af.mil/|N|8|||
 |Navy NIWC Pacific (navy_niwcpacific)|domain|04:34|www.niwcpacific.navy.mil|Y|https://www.niwcpacific.navy.mil|N|8|||
 |Fogarty International Center (FIC) (www.fic.nih.gov)|domain|04:37|www.fic.nih.gov|Y|https://www.fic.nih.gov/|N|8|||
-|MacDill Air Force Base (macdillairforcebase)|sitemap|04:37|www.macdill.af.mil||None|N||||
 |www.investor.gov (www.investor)|domain|04:48|www.investor.gov|Y|https://www.investor.gov/|N|8|||
 |tricare_andersen|domain|05:00|andersen.tricare.mil|Y|https://andersen.tricare.mil/|N|8|||
 |72d Medical Group - Tinker Air Force Base|domain|05:00|tinker.tricare.mil|Y|https://tinker.tricare.mil/|N|8|||
@@ -1651,7 +1593,6 @@
 |Navy PEO MLB (navy_peomlb)|domain|14:03|www.peomlb.navy.mil|Y|https://www.peomlb.navy.mil|N|8|||
 |www.erdc.usace.army.mil (engineer_research)|domain|14:07|www.erdc.usace.army.mil|Y|https://www.erdc.usace.army.mil/|N|8|||
 |New depth 8 (ncoworldwide.army.mil)|domain|14:07|www.ncoworldwide.army.mil|Y|https://www.ncoworldwide.army.mil/|N|8|||
-|www.healthcare.gov (usagov-replacement)|sitemap|14:14|www.healthcare.gov||['https://www.healthcare.gov/sitemap-0.xml', 'https://www.healthcare.gov/sitemap-index.xml']|N||||
 |131st Bomb Wing, Missouri ANG (afpw_131bw)|domain|14:14|www.131bw.ang.af.mil|Y|https://www.131bw.ang.af.mil/|N|8|||
 |Grants.NIH.gov (NIH grants)|domain|14:15|grants.nih.gov|Y|https://grants.nih.gov|N|8|||
 |USDA Professional Standards Training Tracker|domain|14:27|pstrainingtracker.fns.usda.gov|Y|https://pstrainingtracker.fns.usda.gov/|N|8|||
@@ -1671,7 +1612,6 @@
 |tricare_wrightpatterson|domain|16:00|wrightpatterson.tricare.mil|Y|https://wrightpatterson.tricare.mil/|N|8|||
 |422d Medical Squadron - RAF Croughton|domain|16:00|rafcroughton.tricare.mil|Y|https://rafcroughton.tricare.mil/|N|8|||
 |cnrj.cnic.navy.mil (navy_cnrj)|domain|16:06|cnrj.cnic.navy.mil|Y|https://cnrj.cnic.navy.mil/|N|8|||
-|www.asbca.mil (dod_asbca)|sitemap|16:14|www.asbca.mil||None|N||||
 |ERA.NIH.gov (NIH grants)|domain|16:15|www.era.nih.gov|Y|https://www.era.nih.gov|N|8|||
 |Quality Payment Program|domain|16:17|qpp.cms.gov,qpp-cm-prod-content.s3.amazonaws.com|Y|https://qpp.cms.gov/|Y|8|||
 |133rd Airlift Wing, Minnesota Air National Guard (afpw_133aw)|domain|16:20|www.133aw.ang.af.mil|Y|https://www.133aw.ang.af.mil/|N|8|||
@@ -1731,14 +1671,10 @@
 |Office of Special Investigations (afosi)|domain|21:13|www.osi.af.mil|Y|https://www.osi.af.mil/|N|8|||
 |USITC.gov (USITC)|domain|21:15|www.usitc.gov|Y|https://www.usitc.gov|N|8|||
 |Navy AIRLANT (navy_airlant)|domain|21:27|www.airlant.usff.navy.mil|Y|https://www.airlant.usff.navy.mil|N|8|||
-|Justice Dept (usagov-replacement)|sitemap|21:30|www.justice.gov||['https://www.justice.gov/osg-brief/sitemap.xml', 'https://www.justice.gov/sitemap.xml']|N||||
 |28th Medical Group - Ellsworth Air Force Base|domain|22:00|ellsworth.tricare.mil|Y|https://ellsworth.tricare.mil/|N|8|||
-|www.peacecorps.gov (peacecorps)|sitemap|22:01|www.peacecorps.gov||None|Y||||
 |www.mvn.usace.army.mil (neworleans_district)|domain|22:01|www.mvn.usace.army.mil|Y|https://www.mvn.usace.army.mil/|N|8|||
 |Navy SSP (navy_ssp)|domain|22:07|www.ssp.navy.mil|Y|https://www.ssp.navy.mil|N|8|||
 |US Embassy Georgia|domain|22:29|ge.usembassy.gov|Y|https://ge.usembassy.gov/|N|8|||
-|USCIS (usagov-replacement)|sitemap|22:30|www.uscis.gov||['https://www.uscis.gov/sites/default/files/err/sitemap_index_aao_npd.xml']|N||||
-|history.state.gov (usagov-replacement)|sitemap|22:30|history.state.gov||None|N||||
 |Air Force Operational Test and Evaluation Center (afotec)|domain|22:36|www.afotec.af.mil|Y|https://www.afotec.af.mil/|N|8|||
 |Army EDIS (army_edis)|domain|22:59|www.edis.army.mil|Y|https://www.edis.army.mil|N|8|||
 |www.nih.gov (usagov-replacement)|domain|23:00|www.nih.gov|Y|https://www.nih.gov/|N|8|||

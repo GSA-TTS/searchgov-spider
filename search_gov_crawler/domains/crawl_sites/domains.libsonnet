@@ -49,6 +49,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.ncei.noaa.gov',
                          starting_urls='https://www.ncei.noaa.gov/',
                          schedule='01 19 * * THU',
+                         sitemap_schedule=null,
                          deny_paths=['/pub/', '/thredds/', '/thredds-ocean/']),
   },
   {
@@ -105,6 +106,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='gml.noaa.gov',
                          starting_urls='https://gml.noaa.gov/',
                          schedule='05 19 * * FRI',
+                         sitemap_schedule=null,
                          deny_paths=['gml.noaa.gov/grad/neubrewdata/']),
   },
   {
@@ -175,6 +177,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='psl.noaa.gov',
                          starting_urls='https://psl.noaa.gov/',
                          schedule='10 19 * * FRI',
+                         sitemap_schedule=null,
                          deny_paths=['downloads.psl.noaa.gov']),
   },
   {
@@ -196,6 +199,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.glerl.noaa.gov',
                          starting_urls='https://www.glerl.noaa.gov/',
                          schedule='11 19 * * FRI',
+                         sitemap_schedule=null,
                          deny_paths=['/res/recon/data/']),
   },
   {
@@ -455,6 +459,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.uscis.gov',
                          starting_urls='https://www.uscis.gov/',
                          schedule='30 22 * * TUE',
+                         sitemap_schedule=null,
                          sitemap_urls=['https://www.uscis.gov/sites/default/files/err/sitemap_index_aao_npd.xml']),
   },
   {
@@ -462,6 +467,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.justice.gov',
                          starting_urls='https://www.justice.gov/',
                          schedule='30 21 * * TUE',
+                         sitemap_schedule=null,
                          sitemap_urls=['https://www.justice.gov/osg-brief/sitemap.xml', 'https://www.justice.gov/sitemap.xml']),
   },
   {
@@ -483,6 +489,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.trainex.org',
                          starting_urls='https://www.trainex.org/',
                          schedule='15 02 * * SUN',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -511,6 +518,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.dol.gov',
                          starting_urls='https://www.dol.gov/',
                          schedule='30 06 * * SUN',
+                         sitemap_schedule=null,
                          deny_paths=['/public-comments/']),
   },
   {
@@ -539,6 +547,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.census.gov',
                          starting_urls='https://www.census.gov/',
                          schedule='00 20 * * WED',
+                         sitemap_schedule=null,
                          depth_limit=10),
   },
   {
@@ -644,6 +653,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.healthcare.gov',
                          starting_urls='https://www.healthcare.gov/',
                          schedule='14 14 * * TUE',
+                         sitemap_schedule=null,
                          sitemap_urls=['https://www.healthcare.gov/sitemap-0.xml', 'https://www.healthcare.gov/sitemap-index.xml']),
   },
   {
@@ -763,6 +773,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='history.state.gov',
                          starting_urls='https://history.state.gov/',
                          schedule='30 22 * * TUE',
+                         sitemap_schedule=null,
                          deny_paths=[
                            'history.state.gov/historicaldocuments/',
                          ]),
@@ -1045,6 +1056,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.nsf.gov',
                          starting_urls='https://www.nsf.gov/',
                          schedule='00 09 * * WED',
+                         sitemap_schedule=null,
                          deny_paths=['par.nsf.gov/export/']),
   },
   {
@@ -1080,6 +1092,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.navsea.navy.mil',
                          starting_urls='https://www.navsea.navy.mil/',
                          schedule='00 14 * * SAT',
+                         sitemap_schedule=null,
                          deny_paths=['/STEM-Outreach/Navy-STEM-Careers/']),
   },
   {
@@ -1311,6 +1324,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='training.fema.gov',
                          starting_urls='https://training.fema.gov/',
                          schedule='42 19 * * THU',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -1318,6 +1332,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.va.gov',
                          starting_urls='https://www.va.gov/',
                          schedule='30 06 * * THU',
+                         sitemap_schedule=null,
                          sitemap_urls=['https://www.va.gov/oig/apps/info/sitemap.aspx', 'https://www.va.gov/sitemap_bva.xml']),
   },
   {
@@ -2487,6 +2502,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.grandforks.af.mil',
                          starting_urls='https://www.grandforks.af.mil/',
                          schedule='52 8 * * WED',
+                         sitemap_schedule=null,
                          deny_paths=['/Site-Index/']),
   },
   {
@@ -2858,6 +2874,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.171arw.ang.af.mil',
                          starting_urls='https://www.171arw.ang.af.mil/',
                          schedule='36 23 * * FRI',
+                         sitemap_schedule=null,
                          deny_paths=['/Resiliency-Team/']),
   },
   {
@@ -2949,6 +2966,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.127wg.ang.af.mil',
                          starting_urls='https://www.127wg.ang.af.mil/',
                          schedule='27 11 * * SAT',
+                         sitemap_schedule=null,
                          deny_paths=['/media/photos/igphoto/']),
   },
   {
@@ -3040,6 +3058,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.nei.nih.gov',
                          starting_urls='https://www.nei.nih.gov/',
                          schedule='28 6 * * SUN',
+                         sitemap_schedule=null,
                          deny_paths=['medialibrary.nei.nih.gov/search']),
   },
   {
@@ -3411,6 +3430,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.whiteman.af.mil',
                          starting_urls='https://www.whiteman.af.mil/',
                          schedule='46 2 * * SUN',
+                         sitemap_schedule=null,
                          deny_paths=['/Striker-Strong-Resource-Directory/']),
   },
   {
@@ -3635,6 +3655,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.macdill.af.mil',
                          starting_urls='https://www.macdill.af.mil/',
                          schedule='37 4 * * TUE',
+                         sitemap_schedule=null,
                          deny_paths=['/igphoto/']),
   },
   {
@@ -4097,6 +4118,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.nihlibrary.nih.gov',
                          starting_urls='https://www.nihlibrary.nih.gov/',
                          schedule='23 13 * * SAT',
+                         sitemap_schedule=null,
                          deny_paths=['/about-us/news/']),
   },
   {
@@ -4265,6 +4287,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.peacecorps.gov',
                          starting_urls='https://www.peacecorps.gov/',
                          schedule='01 22 * * TUE',
+                         sitemap_schedule=null,
                          options=['handle_javascript']),
   },
   {
@@ -4405,6 +4428,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.asbca.mil',
                          starting_urls='https://www.asbca.mil/',
                          schedule='14 16 * * TUE',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -4832,6 +4856,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.nrl.navy.mil',
                          starting_urls='https://www.nrl.navy.mil/',
                          schedule='13 6 * * SAT',
+                         sitemap_schedule=null,
                          deny_paths=['wispr.nrl.navy.mil/data/']),
   },
   {
@@ -4979,6 +5004,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.pacom.mil',
                          starting_urls='https://www.pacom.mil',
                          schedule='18 07 * * SUN',
+                         sitemap_schedule=null,
                          deny_paths=['/NewsTestPage/']),
   },
   {
@@ -5021,6 +5047,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.lrd.usace.army.mil',
                          starting_urls='https://www.lrd.usace.army.mil',
                          schedule='36 16 * * SUN',
+                         sitemap_schedule=null,
                          deny_paths=['/LINK[0-9]+/']),
   },
   {
@@ -5861,6 +5888,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.nws.usace.army.mil',
                          starting_urls='https://www.nws.usace.army.mil',
                          schedule='18 20 * * SAT',
+                         sitemap_schedule=null,
                          deny_paths=['/igphoto/']),
   },
   {
@@ -6176,6 +6204,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='ebccp.cancercontrol.cancer.gov',
                          starting_urls='https://ebccp.cancercontrol.cancer.gov',
                          schedule='29 23 * * MON',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -6988,6 +7017,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.arcp.army.mil',
                          starting_urls='https://www.arcp.army.mil',
                          schedule='33 21 * * WED',
+                         sitemap_schedule=null,
                          deny_paths=['/Family-Caregivers/']),
   },
   {
@@ -7093,6 +7123,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='drive.hhs.gov',
                          starting_urls='https://drive.hhs.gov',
                          schedule='05 16 * * MON',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -7555,6 +7586,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='armi.usgs.gov',
                          starting_urls='https://armi.usgs.gov',
                          schedule='32 06 * * WED',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -7926,6 +7958,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='lhncbc.nlm.nih.gov',
                          starting_urls='https://lhncbc.nlm.nih.gov/newbornscreeningcodes/',
                          schedule='24 14 * * WED',
+                         sitemap_schedule=null,
                          allow_paths=['lhncbc.nlm.nih.gov/newbornscreeningcodes']),
   },
   {
@@ -7961,6 +7994,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.glerl.noaa.gov',
                          starting_urls='https://www.glerl.noaa.gov/blog/',
                          schedule='24 2 * * SAT',
+                         sitemap_schedule=null,
                          allow_paths=['www.glerl.noaa.gov/blog']),
   },
   {
@@ -7989,6 +8023,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='ait.org.tw',
                          starting_urls='https://ait.org.tw/zhtw/',
                          schedule='59 1 * * SUN',
+                         sitemap_schedule=null,
                          allow_paths=['ait.org.tw/zhtw']),
   },
   {
@@ -8052,6 +8087,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='mepi.state.gov',
                          starting_urls='https://mepi.state.gov/ar/',
                          schedule='4 7 * * WED',
+                         sitemap_schedule=null,
                          allow_paths=['mepi.state.gov/ar']),
   },
   {
@@ -8059,6 +8095,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='osce.usmission.gov',
                          starting_urls='https://osce.usmission.gov/ru/',
                          schedule='55 18 * * WED',
+                         sitemap_schedule=null,
                          allow_paths=['osce.usmission.gov/ru']),
   },
   {
@@ -8220,6 +8257,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='centers.hpc.mil',
                          starting_urls='https://centers.hpc.mil/',
                          schedule='00 02 * * TUE',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -8332,6 +8370,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.fda.gov',
                          starting_urls='https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts',
                          schedule='45 03 * * WED',
+                         sitemap_schedule=null,
                          allow_paths=['www.fda.gov/safety/recalls-market-withdrawals-safety-alerts']),
   },
   {
@@ -8339,6 +8378,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.fda.gov',
                          starting_urls='https://www.fda.gov/tobacco-products',
                          schedule='10 04 * * WED',
+                         sitemap_schedule=null,
                          allow_paths=['www.fda.gov/tobacco-products']),
   },
   {
@@ -8360,6 +8400,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.findtreatment.gov',
                          starting_urls='https://www.findtreatment.gov/',
                          schedule='55 07 * * WED',
+                         sitemap_schedule=null,
                          options=['handle_javascript']),
   },
   {
@@ -8696,6 +8737,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='qpp.cms.gov,qpp-cm-prod-content.s3.amazonaws.com',
                          starting_urls='https://qpp.cms.gov/',
                          schedule='17 16 * * SAT',
+                         sitemap_schedule=null,
                          options=['handle_javascript']),
   },
   {
@@ -8717,6 +8759,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.sec.gov',
                          starting_urls='https://www.sec.gov/',
                          schedule='17 04 * * SUN',
+                         sitemap_schedule=null,
                          deny_paths=['/edgar/full-index/']),
   },
   {
@@ -8724,6 +8767,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='sites.ed.gov',
                          starting_urls='https://sites.ed.gov/idea/',
                          schedule='32 05 * * SUN',
+                         sitemap_schedule=null,
                          allow_paths=['sites.ed.gov/idea']),
   },
   {
@@ -8892,6 +8936,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.archives.gov',
                          starting_urls='https://www.archives.gov/milestone-documents/',
                          schedule='19 19 * * MON',
+                         sitemap_schedule=null,
                          allow_paths=['www.archives.gov/milestone-documents']),
   },
 
@@ -8900,6 +8945,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='allhands.navy.mil',
                          starting_urls='https://allhands.navy.mil/',
                          schedule='00 06 * * MON',
+                         sitemap_schedule=null,
                          options=['handle_javascript']),
   },
   {
@@ -8921,6 +8967,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='coastwatch.noaa.gov',
                          starting_urls='https://coastwatch.noaa.gov/cw/index.html',
                          schedule='30 08 * * MON',
+                         sitemap_schedule=null,
                          deny_paths=[
                            'coastwatch.noaa.gov/data/',
                            'coastwatch.noaa.gov/pub/',
@@ -8938,6 +8985,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.herc.research.va.gov',
                          starting_urls='https://www.herc.research.va.gov/',
                          schedule='30 09 * * MON',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -9141,6 +9189,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='arc.fiscal.treasury.gov',
                          starting_urls='https://arc.fiscal.treasury.gov/s/',
                          schedule='00 05 * * SUN',
+                         sitemap_schedule=null,
                          options=['handle_javascript'],
                          sitemap_urls=['https://arc.fiscal.treasury.gov/s/sitemap-view-1.xml']),
   },
@@ -9527,6 +9576,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.nep.uscourts.gov',
                          starting_urls='https://www.nep.uscourts.gov/',
                          schedule='18 17 * * WED',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -9688,6 +9738,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='legacy.export.gov',
                          starting_urls='https://legacy.export.gov/welcome',
                          schedule='30 10 * * THU',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -9821,6 +9872,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.onrr.gov',
                          starting_urls='https://www.onrr.gov/',
                          schedule='30 07 * * SAT',
+                         sitemap_schedule=null,
                          options=['allow_query_string', 'handle_javascript']),
   },
   {
@@ -10031,6 +10083,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.justice.gov',
                          starting_urls='https://www.justice.gov/crt/limited-english-proficiency',
                          schedule='01 03 * * TUE',
+                         sitemap_schedule=null,
                          allow_paths=['www.justice.gov/crt/limited-english-proficiency']),
   },
   {
@@ -10038,6 +10091,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='govinfo.library.unt.edu',
                          starting_urls='https://govinfo.library.unt.edu/911',
                          schedule='29 03 * * SUN',
+                         sitemap_schedule=null,
                          allow_paths=['govinfo.library.unt.edu/911']),
   },
   {
@@ -10717,6 +10771,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.tneb.uscourts.gov',
                          starting_urls='https://www.tneb.uscourts.gov/',
                          schedule='09 01 * * TUE',
+                         sitemap_schedule=null,
                          options=['allow_query_string']),
   },
   {
@@ -10759,6 +10814,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='efile.fara.gov',
                          starting_urls='https://efile.fara.gov/',
                          schedule='10 12 * * SUN',
+                         sitemap_schedule=null,
                          options=['allow_query_string'],
                          sitemap_urls=['https://efile.fara.gov/sitemap.xml']),
   },
@@ -10837,6 +10893,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.acq.osd.mil',
                          starting_urls='https://www.acq.osd.mil/asda/dpc/index.html',
                          schedule='20 12 * * SAT',
+                         sitemap_schedule=null,
                          allow_paths=['www.acq.osd.mil/asda/dpc']),
   },
   {
@@ -10879,6 +10936,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='oig-files.ssa.gov',
                          starting_urls='https://oig-files.ssa.gov/',
                          schedule='20 19 * * MON',
+                         sitemap_schedule=null,
                          sitemap_urls=['https://oig-files.ssa.gov/sitemap.xml']),
   },
   {
@@ -10886,6 +10944,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='dsacms.github.io',
                          starting_urls='https://dsacms.github.io/ospo-guide/,https://dsacms.github.io/share-it-act-lp/',
                          schedule='0 12 * * WED',
+                         sitemap_schedule=null,
                          sitemap_urls=['https://dsacms.github.io/ospo-guide/sitemap.xml']),
   },
   {
@@ -10921,6 +10980,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.afn.mil',
                          starting_urls='https://www.afn.mil/',
                          schedule='40 08 * * MON',
+                         sitemap_schedule=null,
                          sitemap_urls=['https://www.afn.mil/DesktopModules/SiteData/SiteMap.ashx']),
   },
   {
@@ -10977,6 +11037,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.fna.usda.gov',
                          starting_urls='https://www.fna.usda.gov/',
                          schedule='26 13 * * SUN',
+                         sitemap_schedule=null,
                          deny_paths=['www.fna.usda.gov/print/']),
   },
   {
@@ -11433,6 +11494,7 @@ local DomainConfig = import 'domain_config.libsonnet';
                          allowed_domains_strict=false,
                          starting_urls='https://gsafleet.gov/',
                          schedule='15 8 * * WED',
+                         sitemap_schedule=null,
                          options=['handle_javascript']),
   },
   {
@@ -11461,6 +11523,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='consumer.ftc.gov',
                          starting_urls='https://consumer.ftc.gov/',
                          schedule='15 0 * * SUN',
+                         sitemap_schedule=null,
                          deny_paths=['/system/files/']),
   },
   {
@@ -11468,6 +11531,7 @@ local DomainConfig = import 'domain_config.libsonnet';
     config: DomainConfig(allowed_domains='www.ftc.gov',
                          starting_urls='https://www.ftc.gov/',
                          schedule='15 12 * * SUN',
+                         sitemap_schedule=null,
                          deny_paths=[
                            '/system/files/documents/cases/',
                            '/sites/default/files/',

@@ -111,7 +111,7 @@
       "output_target": "opensearch",
       "schedule": "01 19 * * THU",
       "sitemap_domains": "www.ncei.noaa.gov",
-      "sitemap_schedule": "01 19 * * MON",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.ncei.noaa.gov/"
    },
@@ -241,7 +241,7 @@
       "output_target": "opensearch",
       "schedule": "05 19 * * FRI",
       "sitemap_domains": "gml.noaa.gov",
-      "sitemap_schedule": "05 19 * * TUE",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://gml.noaa.gov/"
    },
@@ -403,7 +403,7 @@
       "output_target": "opensearch",
       "schedule": "10 19 * * FRI",
       "sitemap_domains": "psl.noaa.gov",
-      "sitemap_schedule": "10 19 * * TUE",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://psl.noaa.gov/"
    },
@@ -453,7 +453,7 @@
       "output_target": "opensearch",
       "schedule": "11 19 * * FRI",
       "sitemap_domains": "www.glerl.noaa.gov",
-      "sitemap_schedule": "11 19 * * TUE",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.glerl.noaa.gov/"
    },
@@ -1045,7 +1045,7 @@
       "output_target": "opensearch",
       "schedule": "30 22 * * TUE",
       "sitemap_domains": "www.uscis.gov",
-      "sitemap_schedule": "30 22 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": [
          "https://www.uscis.gov/sites/default/files/err/sitemap_index_aao_npd.xml"
       ],
@@ -1063,7 +1063,7 @@
       "output_target": "opensearch",
       "schedule": "30 21 * * TUE",
       "sitemap_domains": "www.justice.gov",
-      "sitemap_schedule": "30 21 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": [
          "https://www.justice.gov/osg-brief/sitemap.xml",
          "https://www.justice.gov/sitemap.xml"
@@ -1114,7 +1114,7 @@
       "output_target": "opensearch",
       "schedule": "15 02 * * SUN",
       "sitemap_domains": "www.trainex.org",
-      "sitemap_schedule": "15 02 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.trainex.org/"
    },
@@ -1180,7 +1180,7 @@
       "output_target": "opensearch",
       "schedule": "30 06 * * SUN",
       "sitemap_domains": "www.dol.gov",
-      "sitemap_schedule": "30 06 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.dol.gov/"
    },
@@ -1244,7 +1244,7 @@
       "output_target": "opensearch",
       "schedule": "00 20 * * WED",
       "sitemap_domains": "www.census.gov",
-      "sitemap_schedule": "00 20 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.census.gov/"
    },
@@ -1484,7 +1484,7 @@
       "output_target": "opensearch",
       "schedule": "14 14 * * TUE",
       "sitemap_domains": "www.healthcare.gov",
-      "sitemap_schedule": "14 14 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": [
          "https://www.healthcare.gov/sitemap-0.xml",
          "https://www.healthcare.gov/sitemap-index.xml"
@@ -1761,7 +1761,7 @@
       "output_target": "opensearch",
       "schedule": "30 22 * * TUE",
       "sitemap_domains": "history.state.gov",
-      "sitemap_schedule": "30 22 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://history.state.gov/"
    },
@@ -2403,7 +2403,7 @@
       "output_target": "opensearch",
       "schedule": "00 09 * * WED",
       "sitemap_domains": "www.nsf.gov",
-      "sitemap_schedule": "00 09 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.nsf.gov/"
    },
@@ -2485,7 +2485,7 @@
       "output_target": "opensearch",
       "schedule": "00 14 * * SAT",
       "sitemap_domains": "www.navsea.navy.mil",
-      "sitemap_schedule": "00 14 * * WED",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.navsea.navy.mil/"
    },
@@ -3013,7 +3013,7 @@
       "output_target": "opensearch",
       "schedule": "42 19 * * THU",
       "sitemap_domains": "training.fema.gov",
-      "sitemap_schedule": "42 19 * * MON",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://training.fema.gov/"
    },
@@ -3029,7 +3029,7 @@
       "output_target": "opensearch",
       "schedule": "30 06 * * THU",
       "sitemap_domains": "www.va.gov",
-      "sitemap_schedule": "30 06 * * MON",
+      "sitemap_schedule": null,
       "sitemap_urls": [
          "https://www.va.gov/oig/apps/info/sitemap.aspx",
          "https://www.va.gov/sitemap_bva.xml"
@@ -5706,7 +5706,7 @@
       "output_target": "opensearch",
       "schedule": "52 8 * * WED",
       "sitemap_domains": "www.grandforks.af.mil",
-      "sitemap_schedule": "52 8 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.grandforks.af.mil/"
    },
@@ -6556,7 +6556,7 @@
       "output_target": "opensearch",
       "schedule": "36 23 * * FRI",
       "sitemap_domains": "www.171arw.ang.af.mil",
-      "sitemap_schedule": "36 23 * * TUE",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.171arw.ang.af.mil/"
    },
@@ -6766,7 +6766,7 @@
       "output_target": "opensearch",
       "schedule": "27 11 * * SAT",
       "sitemap_domains": "www.127wg.ang.af.mil",
-      "sitemap_schedule": "27 11 * * WED",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.127wg.ang.af.mil/"
    },
@@ -6976,7 +6976,7 @@
       "output_target": "opensearch",
       "schedule": "28 6 * * SUN",
       "sitemap_domains": "www.nei.nih.gov",
-      "sitemap_schedule": "28 6 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.nei.nih.gov/"
    },
@@ -7826,7 +7826,7 @@
       "output_target": "opensearch",
       "schedule": "46 2 * * SUN",
       "sitemap_domains": "www.whiteman.af.mil",
-      "sitemap_schedule": "46 2 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.whiteman.af.mil/"
    },
@@ -8340,7 +8340,7 @@
       "output_target": "opensearch",
       "schedule": "37 4 * * TUE",
       "sitemap_domains": "www.macdill.af.mil",
-      "sitemap_schedule": "37 4 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.macdill.af.mil/"
    },
@@ -9382,7 +9382,7 @@
       "output_target": "opensearch",
       "schedule": "23 13 * * SAT",
       "sitemap_domains": "www.nihlibrary.nih.gov",
-      "sitemap_schedule": "23 13 * * WED",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.nihlibrary.nih.gov/"
    },
@@ -9766,7 +9766,7 @@
       "output_target": "opensearch",
       "schedule": "01 22 * * TUE",
       "sitemap_domains": "www.peacecorps.gov",
-      "sitemap_schedule": "01 22 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.peacecorps.gov/"
    },
@@ -10086,7 +10086,7 @@
       "output_target": "opensearch",
       "schedule": "14 16 * * TUE",
       "sitemap_domains": "www.asbca.mil",
-      "sitemap_schedule": "14 16 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.asbca.mil/"
    },
@@ -11064,7 +11064,7 @@
       "output_target": "opensearch",
       "schedule": "13 6 * * SAT",
       "sitemap_domains": "www.nrl.navy.mil",
-      "sitemap_schedule": "13 6 * * WED",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.nrl.navy.mil/"
    },
@@ -11402,7 +11402,7 @@
       "output_target": "opensearch",
       "schedule": "18 07 * * SUN",
       "sitemap_domains": "www.pacom.mil",
-      "sitemap_schedule": "18 07 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.pacom.mil"
    },
@@ -11500,7 +11500,7 @@
       "output_target": "opensearch",
       "schedule": "36 16 * * SUN",
       "sitemap_domains": "www.lrd.usace.army.mil",
-      "sitemap_schedule": "36 16 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.lrd.usace.army.mil"
    },
@@ -13422,7 +13422,7 @@
       "output_target": "opensearch",
       "schedule": "18 20 * * SAT",
       "sitemap_domains": "www.nws.usace.army.mil",
-      "sitemap_schedule": "18 20 * * WED",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.nws.usace.army.mil"
    },
@@ -14142,7 +14142,7 @@
       "output_target": "opensearch",
       "schedule": "29 23 * * MON",
       "sitemap_domains": "ebccp.cancercontrol.cancer.gov",
-      "sitemap_schedule": "29 23 * * FRI",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://ebccp.cancercontrol.cancer.gov"
    },
@@ -16000,7 +16000,7 @@
       "output_target": "opensearch",
       "schedule": "33 21 * * WED",
       "sitemap_domains": "www.arcp.army.mil",
-      "sitemap_schedule": "33 21 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.arcp.army.mil"
    },
@@ -16240,7 +16240,7 @@
       "output_target": "opensearch",
       "schedule": "05 16 * * MON",
       "sitemap_domains": "drive.hhs.gov",
-      "sitemap_schedule": "05 16 * * FRI",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://drive.hhs.gov"
    },
@@ -17296,7 +17296,7 @@
       "output_target": "opensearch",
       "schedule": "32 06 * * WED",
       "sitemap_domains": "armi.usgs.gov",
-      "sitemap_schedule": "32 06 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://armi.usgs.gov"
    },
@@ -18146,7 +18146,7 @@
       "output_target": "opensearch",
       "schedule": "24 14 * * WED",
       "sitemap_domains": "lhncbc.nlm.nih.gov",
-      "sitemap_schedule": "24 14 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://lhncbc.nlm.nih.gov/newbornscreeningcodes/"
    },
@@ -18228,7 +18228,7 @@
       "output_target": "opensearch",
       "schedule": "24 2 * * SAT",
       "sitemap_domains": "www.glerl.noaa.gov",
-      "sitemap_schedule": "24 2 * * WED",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.glerl.noaa.gov/blog/"
    },
@@ -18294,7 +18294,7 @@
       "output_target": "opensearch",
       "schedule": "59 1 * * SUN",
       "sitemap_domains": "ait.org.tw",
-      "sitemap_schedule": "59 1 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://ait.org.tw/zhtw/"
    },
@@ -18440,7 +18440,7 @@
       "output_target": "opensearch",
       "schedule": "4 7 * * WED",
       "sitemap_domains": "mepi.state.gov",
-      "sitemap_schedule": "4 7 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://mepi.state.gov/ar/"
    },
@@ -18458,7 +18458,7 @@
       "output_target": "opensearch",
       "schedule": "55 18 * * WED",
       "sitemap_domains": "osce.usmission.gov",
-      "sitemap_schedule": "55 18 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://osce.usmission.gov/ru/"
    },
@@ -18826,7 +18826,7 @@
       "output_target": "opensearch",
       "schedule": "00 02 * * TUE",
       "sitemap_domains": "centers.hpc.mil",
-      "sitemap_schedule": "00 02 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://centers.hpc.mil/"
    },
@@ -19084,7 +19084,7 @@
       "output_target": "opensearch",
       "schedule": "45 03 * * WED",
       "sitemap_domains": "www.fda.gov",
-      "sitemap_schedule": "45 03 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"
    },
@@ -19102,7 +19102,7 @@
       "output_target": "opensearch",
       "schedule": "10 04 * * WED",
       "sitemap_domains": "www.fda.gov",
-      "sitemap_schedule": "10 04 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.fda.gov/tobacco-products"
    },
@@ -19150,7 +19150,7 @@
       "output_target": "opensearch",
       "schedule": "55 07 * * WED",
       "sitemap_domains": "www.findtreatment.gov",
-      "sitemap_schedule": "55 07 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.findtreatment.gov/"
    },
@@ -19918,7 +19918,7 @@
       "output_target": "opensearch",
       "schedule": "17 16 * * SAT",
       "sitemap_domains": "qpp.cms.gov,qpp-cm-prod-content.s3.amazonaws.com",
-      "sitemap_schedule": "17 16 * * WED",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://qpp.cms.gov/"
    },
@@ -19968,7 +19968,7 @@
       "output_target": "opensearch",
       "schedule": "17 04 * * SUN",
       "sitemap_domains": "www.sec.gov",
-      "sitemap_schedule": "17 04 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.sec.gov/"
    },
@@ -19986,7 +19986,7 @@
       "output_target": "opensearch",
       "schedule": "32 05 * * SUN",
       "sitemap_domains": "sites.ed.gov",
-      "sitemap_schedule": "32 05 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://sites.ed.gov/idea/"
    },
@@ -20372,7 +20372,7 @@
       "output_target": "opensearch",
       "schedule": "19 19 * * MON",
       "sitemap_domains": "www.archives.gov",
-      "sitemap_schedule": "19 19 * * FRI",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.archives.gov/milestone-documents/"
    },
@@ -20388,7 +20388,7 @@
       "output_target": "opensearch",
       "schedule": "00 06 * * MON",
       "sitemap_domains": "allhands.navy.mil",
-      "sitemap_schedule": "00 06 * * FRI",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://allhands.navy.mil/"
    },
@@ -20439,7 +20439,7 @@
       "output_target": "opensearch",
       "schedule": "30 08 * * MON",
       "sitemap_domains": "coastwatch.noaa.gov",
-      "sitemap_schedule": "30 08 * * FRI",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://coastwatch.noaa.gov/cw/index.html"
    },
@@ -20471,7 +20471,7 @@
       "output_target": "opensearch",
       "schedule": "30 09 * * MON",
       "sitemap_domains": "www.herc.research.va.gov",
-      "sitemap_schedule": "30 09 * * FRI",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.herc.research.va.gov/"
    },
@@ -20935,7 +20935,7 @@
       "output_target": "opensearch",
       "schedule": "00 05 * * SUN",
       "sitemap_domains": "arc.fiscal.treasury.gov",
-      "sitemap_schedule": "00 05 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": [
          "https://arc.fiscal.treasury.gov/s/sitemap-view-1.xml"
       ],
@@ -21817,7 +21817,7 @@
       "output_target": "opensearch",
       "schedule": "18 17 * * WED",
       "sitemap_domains": "www.nep.uscourts.gov",
-      "sitemap_schedule": "18 17 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.nep.uscourts.gov/"
    },
@@ -22185,7 +22185,7 @@
       "output_target": "opensearch",
       "schedule": "30 10 * * THU",
       "sitemap_domains": "legacy.export.gov",
-      "sitemap_schedule": "30 10 * * MON",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://legacy.export.gov/welcome"
    },
@@ -22489,7 +22489,7 @@
       "output_target": "opensearch",
       "schedule": "30 07 * * SAT",
       "sitemap_domains": "www.onrr.gov",
-      "sitemap_schedule": "30 07 * * WED",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.onrr.gov/"
    },
@@ -22971,7 +22971,7 @@
       "output_target": "opensearch",
       "schedule": "01 03 * * TUE",
       "sitemap_domains": "www.justice.gov",
-      "sitemap_schedule": "01 03 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.justice.gov/crt/limited-english-proficiency"
    },
@@ -22989,7 +22989,7 @@
       "output_target": "opensearch",
       "schedule": "29 03 * * SUN",
       "sitemap_domains": "govinfo.library.unt.edu",
-      "sitemap_schedule": "29 03 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://govinfo.library.unt.edu/911"
    },
@@ -24541,7 +24541,7 @@
       "output_target": "opensearch",
       "schedule": "09 01 * * TUE",
       "sitemap_domains": "www.tneb.uscourts.gov",
-      "sitemap_schedule": "09 01 * * SAT",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.tneb.uscourts.gov/"
    },
@@ -24637,7 +24637,7 @@
       "output_target": "opensearch",
       "schedule": "10 12 * * SUN",
       "sitemap_domains": "efile.fara.gov",
-      "sitemap_schedule": "10 12 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": [
          "https://efile.fara.gov/sitemap.xml"
       ],
@@ -24817,7 +24817,7 @@
       "output_target": "opensearch",
       "schedule": "20 12 * * SAT",
       "sitemap_domains": "www.acq.osd.mil",
-      "sitemap_schedule": "20 12 * * WED",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.acq.osd.mil/asda/dpc/index.html"
    },
@@ -24913,7 +24913,7 @@
       "output_target": "opensearch",
       "schedule": "20 19 * * MON",
       "sitemap_domains": "oig-files.ssa.gov",
-      "sitemap_schedule": "20 19 * * FRI",
+      "sitemap_schedule": null,
       "sitemap_urls": [
          "https://oig-files.ssa.gov/sitemap.xml"
       ],
@@ -24931,7 +24931,7 @@
       "output_target": "opensearch",
       "schedule": "0 12 * * WED",
       "sitemap_domains": "dsacms.github.io",
-      "sitemap_schedule": "0 12 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": [
          "https://dsacms.github.io/ospo-guide/sitemap.xml"
       ],
@@ -25013,7 +25013,7 @@
       "output_target": "opensearch",
       "schedule": "40 08 * * MON",
       "sitemap_domains": "www.afn.mil",
-      "sitemap_schedule": "40 08 * * FRI",
+      "sitemap_schedule": null,
       "sitemap_urls": [
          "https://www.afn.mil/DesktopModules/SiteData/SiteMap.ashx"
       ],
@@ -25145,7 +25145,7 @@
       "output_target": "opensearch",
       "schedule": "26 13 * * SUN",
       "sitemap_domains": "www.fna.usda.gov",
-      "sitemap_schedule": "26 13 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.fna.usda.gov/"
    },
@@ -26185,7 +26185,7 @@
       "output_target": "opensearch",
       "schedule": "15 8 * * WED",
       "sitemap_domains": "gsafleet.gov",
-      "sitemap_schedule": "15 8 * * SUN",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://gsafleet.gov/"
    },
@@ -26251,7 +26251,7 @@
       "output_target": "opensearch",
       "schedule": "15 0 * * SUN",
       "sitemap_domains": "consumer.ftc.gov",
-      "sitemap_schedule": "15 0 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://consumer.ftc.gov/"
    },
@@ -26270,7 +26270,7 @@
       "output_target": "opensearch",
       "schedule": "15 12 * * SUN",
       "sitemap_domains": "www.ftc.gov",
-      "sitemap_schedule": "15 12 * * THU",
+      "sitemap_schedule": null,
       "sitemap_urls": null,
       "starting_urls": "https://www.ftc.gov/"
    }
