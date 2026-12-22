@@ -11,6 +11,8 @@
         "depth_limit": 3,
         "allow_paths": null,
         "deny_paths": null,
+        "sitemap_domains": "quotes.toscrape.com",
+        "sitemap_schedule": null,
         "sitemap_urls": null
     },
     {
@@ -25,6 +27,8 @@
         "depth_limit": 3,
         "allow_paths": ["quotes.toscrape.com/js"],
         "deny_paths": null,
+        "sitemap_domains": "quotes.toscrape.com",
+        "sitemap_schedule": null,
         "sitemap_urls": null
     },
     {
@@ -39,6 +43,8 @@
         "depth_limit": 3,
         "allow_paths": ["quotes.toscrape.com/js-delayed"],
         "deny_paths": ["/author/", "/tag/"],
+        "sitemap_domains": "quotes.toscrape.com",
+        "sitemap_schedule": null,
         "sitemap_urls": null
     },
     {
@@ -53,6 +59,8 @@
         "depth_limit": 3,
         "allow_paths": ["quotes.toscrape.com/tag"],
         "deny_paths": ["/author/"],
+        "sitemap_domains": "quotes.toscrape.com",
+        "sitemap_schedule": null,
         "sitemap_urls": null
     },
     {
@@ -67,6 +75,8 @@
         "depth_limit": 3,
         "allow_paths": null,
         "deny_paths": null,
+        "sitemap_domains": "quotes.toscrape.com",
+        "sitemap_schedule": null,
         "sitemap_urls": null
     }
 ]
