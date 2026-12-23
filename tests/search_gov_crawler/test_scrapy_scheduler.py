@@ -1,6 +1,4 @@
-import os
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 from apscheduler.triggers.cron import CronTrigger
@@ -17,10 +15,10 @@ from search_gov_crawler.scrapy_scheduler import (
 )
 
 
-@pytest.fixture(name="mock_jobstore")
-def fixture_mock_jobstore() -> MagicMock:
-    jobstore = MagicMock(spec=SpiderRedisJobStore)
-    jobstore.get_due_jobs = MagicMock(return_value=[])
+@pytest.fixture
+def mock_jobstore(mocker):
+    jobstore = mocker.MagicMock(spec=SpiderRedisJobStore)
+    jobstore.get_due_jobs = mocker.MagicMock(return_value=[])
     return jobstore
 
 
@@ -183,18 +181,16 @@ def test_transform_crawl_configs(crawl_configs_from_test_file):
 
 
 @pytest.mark.parametrize(("scrapy_max_workers", "expected_val"), [("100", 100), (None, 5)])
-def test_init_scheduler(caplog, monkeypatch, scrapy_max_workers, expected_val, mock_jobstore):
+def test_init_scheduler(caplog, mocker, monkeypatch, scrapy_max_workers, expected_val, mock_jobstore):
     if scrapy_max_workers:
         monkeypatch.setenv("SPIDER_SCRAPY_MAX_WORKERS", scrapy_max_workers)
     else:
         monkeypatch.delenv("SPIDER_SCRAPY_MAX_WORKERS", raising=False)
 
-    monkeypatch.setattr(os, "cpu_count", lambda: 10)
+    mocker.patch("os.cpu_count", return_value=10)
+    mocker.patch("search_gov_crawler.scrapy_scheduler.SpiderRedisJobStore", return_value=mock_jobstore)
 
-    with (
-        caplog.at_level("INFO"),
-        patch("search_gov_crawler.scrapy_scheduler.SpiderRedisJobStore", return_value=mock_jobstore),
-    ):
+    with caplog.at_level("INFO"):
         scheduler = init_scheduler()
 
     # ensure config does not change without a failure here
@@ -212,28 +208,26 @@ def test_start_scrapy_scheduler_bad_input_file():
         start_scrapy_scheduler(input_file=Path("invalid_file.json"))
 
 
-def test_start_scrapy_scheduler(caplog, monkeypatch, crawl_sites_test_file, mock_jobstore):
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.SpiderBackgroundScheduler.resume", lambda _: True)
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.keep_scheduler_alive", lambda: True)
+def test_start_scrapy_scheduler(caplog, mocker, crawl_sites_test_file, mock_jobstore):
+    mocker.patch("search_gov_crawler.scrapy_scheduler.SpiderBackgroundScheduler.resume", return_value=True)
+    mocker.patch("search_gov_crawler.scrapy_scheduler.keep_scheduler_alive", return_value=True)
+    mocker.patch("search_gov_crawler.scrapy_scheduler.SpiderRedisJobStore", return_value=mock_jobstore)
 
-    with (
-        caplog.at_level("INFO"),
-        patch("search_gov_crawler.scrapy_scheduler.SpiderRedisJobStore", return_value=mock_jobstore),
-    ):
+    with caplog.at_level("INFO"):
         start_scrapy_scheduler(input_file=crawl_sites_test_file)
 
         messages = [f'Added job "Quotes {job_num}" to job store "redis"' for job_num in range(1, 5)]
         assert all(message in caplog.messages for message in messages)
 
 
-def test_start_scrapy_scheduler_from_db_bad_initialization(caplog, monkeypatch):
-    def raise_error(*_args, **_kwargs):
-        msg = "Sorry database is down!"
-        raise ValueError(msg)
-
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.CrawlConfigs.from_database", raise_error)
+def test_start_scrapy_scheduler_from_db_bad_initialization(caplog, mocker, monkeypatch):
     monkeypatch.setenv("SPIDER_CRAWL_CONFIGS_CHECK_INTERVAL", "0")
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.wait_for_next_interval", lambda interval: False)  # noqa: ARG005
+
+    mocker.patch(
+        "search_gov_crawler.scrapy_scheduler.CrawlConfigs.from_database",
+        side_effect=[ValueError("Sorry database is down!")],
+    )
+    mocker.patch("search_gov_crawler.scrapy_scheduler.wait_for_next_interval", return_value=False)
     with caplog.at_level("ERROR"):
         start_scrapy_scheduler_from_db()
 
@@ -241,20 +235,16 @@ def test_start_scrapy_scheduler_from_db_bad_initialization(caplog, monkeypatch):
 
 
 def test_start_scrapy_scheduler_from_db(mocker, caplog, monkeypatch, crawl_configs_from_test_file, mock_jobstore):
-    def mock_from_database():
-        return crawl_configs_from_test_file
-
-    mock_from_database = mocker.Mock(side_effect=[mock_from_database(), mock_from_database(), ValueError("DB down!")])
-    mock_wait_for_next_interval = mocker.Mock(side_effect=[True, True, False])
     monkeypatch.setenv("SPIDER_CRAWL_CONFIGS_CHECK_INTERVAL", "0")
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.CrawlConfigs.from_database", mock_from_database)
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.SpiderBackgroundScheduler.resume", lambda _: True)
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.wait_for_next_interval", mock_wait_for_next_interval)
+    mocker.patch(
+        "search_gov_crawler.scrapy_scheduler.CrawlConfigs.from_database",
+        side_effect=[crawl_configs_from_test_file, crawl_configs_from_test_file, ValueError("DB down!")],
+    )
+    mocker.patch("search_gov_crawler.scrapy_scheduler.SpiderBackgroundScheduler.resume", return_value=True)
+    mocker.patch("search_gov_crawler.scrapy_scheduler.wait_for_next_interval", side_effect=[True, True, False])
+    mocker.patch("search_gov_crawler.scrapy_scheduler.SpiderRedisJobStore", return_value=mock_jobstore)
 
-    with (
-        caplog.at_level("INFO"),
-        patch("search_gov_crawler.scrapy_scheduler.SpiderRedisJobStore", return_value=mock_jobstore),
-    ):
+    with caplog.at_level("INFO"):
         start_scrapy_scheduler_from_db()
 
         messages = [f'Added job "Quotes {job_num}" to job store "redis"' for job_num in range(1, 5)]
@@ -265,25 +255,22 @@ def test_start_scrapy_scheduler_from_db(mocker, caplog, monkeypatch, crawl_confi
 
 def test_start_scrapy_scheduler_from_db_no_jobs_scheduled(
     caplog,
+    mocker,
     monkeypatch,
     mock_jobstore,
-    crawl_configs_from_test_file,
+    crawl_configs_from_test_file_nothing_scheduled,
 ):
-    def mock_crawl_configs():
-        for crawl_config in crawl_configs_from_test_file:
-            crawl_config.schedule = None
-            crawl_config.sitemap_schedule = None
-        return crawl_configs_from_test_file
 
     monkeypatch.setenv("SPIDER_CRAWL_CONFIGS_CHECK_INTERVAL", "0")
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.CrawlConfigs.from_database", mock_crawl_configs)
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.SpiderBackgroundScheduler.resume", lambda _: True)
-    monkeypatch.setattr("search_gov_crawler.scrapy_scheduler.wait_for_next_interval", lambda interval: False)  # noqa: ARG005
+    mocker.patch(
+        "search_gov_crawler.scrapy_scheduler.CrawlConfigs.from_database",
+        return_value=crawl_configs_from_test_file_nothing_scheduled,
+    )
+    mocker.patch("search_gov_crawler.scrapy_scheduler.SpiderBackgroundScheduler.resume", return_value=True)
+    mocker.patch("search_gov_crawler.scrapy_scheduler.wait_for_next_interval", return_value=False)
+    mocker.patch("search_gov_crawler.scrapy_scheduler.SpiderRedisJobStore", return_value=mock_jobstore)
 
-    with (
-        caplog.at_level("ERROR"),
-        patch("search_gov_crawler.scrapy_scheduler.SpiderRedisJobStore", return_value=mock_jobstore),
-    ):
+    with caplog.at_level("ERROR"):
         start_scrapy_scheduler_from_db()
 
     assert "No crawl configs with a schedule found in database! No jobs scheduled." in caplog.messages
