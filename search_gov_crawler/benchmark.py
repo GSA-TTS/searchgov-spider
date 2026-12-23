@@ -166,8 +166,8 @@ def benchmark_from_file(input_file: Path, spider: str, runtime_offset_seconds: i
         msg = f"Input file {input_file} does not exist!"
         raise FileNotFoundError(msg)
 
-    msg = "Starting benchmark from file! input_file=%s spider=%s runtime_offset_seconds=%s"
-    log.info(msg, input_file.name, spider, runtime_offset_seconds)
+    msg = "Starting benchmark for %s from file! input_file=%s runtime_offset_seconds=%s"
+    log.info(msg, spider, input_file.name, runtime_offset_seconds)
     crawl_configs = CrawlConfigs.from_file(file=input_file)
 
     scheduler = init_scheduler()
@@ -203,7 +203,7 @@ def benchmark_from_args(  # noqa: PLR0913,PLR0917
 ):
     """Run an individual benchmarking job based on args"""
 
-    msg = "Starting benchmark for %s spider from args!"
+    msg = "Starting benchmark for %s from args! "
     if spider.startswith("domain"):
         msg += (
             "allow_query_string=%s allowed_domains=%s allowed_domains_strict=%s starting_urls=%s "

@@ -1,9 +1,7 @@
 import os
-import time
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 from freezegun import freeze_time
@@ -18,15 +16,6 @@ from search_gov_crawler.benchmark import (
     init_scheduler,
 )
 from search_gov_crawler.search_gov_app.crawl_config import CrawlConfig
-
-
-@pytest.fixture(name="mock_opensearch_client")
-def fixture_mock_opensearch_client():
-    client = MagicMock(spec=OpenSearch)
-    client.indices = MagicMock()
-    client.indices.exists = MagicMock()
-    client.indices.create = MagicMock()
-    return client
 
 
 @pytest.mark.parametrize(("scrapy_max_workers", "expected_val"), [("100", 100), (None, 5)])
@@ -75,8 +64,8 @@ def test_create_apscheduler_job(handle_javascript, spider_arg):
 
     assert create_apscheduler_job(spider="domain_spider", benchmark_job_args=test_args) == {
         "func": scrapy_scheduler.run_scrapy_crawl,
-        "id": f"benchmark - {test_args.name}",
-        "name": f"benchmark - {test_args.name}",
+        "id": f"benchmark - {test_args.name} - {spider_arg}",
+        "name": f"benchmark - {test_args.name} - {spider_arg}",
         "next_run_time": datetime(2024, 1, 1, 0, 0, 5, tzinfo=UTC),
         "kwargs": {
             "spider": spider_arg,
@@ -88,77 +77,76 @@ def test_create_apscheduler_job(handle_javascript, spider_arg):
             "depth_limit": test_args.depth_limit,
             "allow_paths": test_args.allow_paths,
             "deny_paths": test_args.deny_paths,
-            "started_by": "manual_run",
+            "started_by": f"manual_run - {spider_arg}",
         },
     }
 
 
-class MockScheduler:
-    @staticmethod
-    def add_job(*_args, **_kwargs):
-        return True
+@pytest.fixture
+def mocks_for_benchmark(mocker):
+    mock_scheduler = mocker.MagicMock()
+    mock_scheduler.add_job.return_value = True
+    mock_scheduler.get_jobs.return_value = ["job1", "job2"]
+    mock_scheduler.start.return_value = True
+    mock_scheduler.shutdown.return_value = True
 
-    @staticmethod
-    def start():
-        return True
+    mocker.patch("search_gov_crawler.benchmark.init_scheduler", return_value=mock_scheduler)
 
-    @staticmethod
-    def shutdown():
-        return True
+    mock_client = mocker.MagicMock(spec=OpenSearch)
+    mock_client.indices = mocker.MagicMock()
+    mock_client.indices.exists = mocker.MagicMock()
+    mock_client.indices.create = mocker.MagicMock()
+    mocker.patch("search_gov_crawler.indexing.opensearch.SearchGovOpensearch.client", return_value=mock_client)
 
-
-def test_benchmark_from_args(caplog, monkeypatch, mock_opensearch_client):
-    with patch(
-        "search_gov_crawler.indexing.opensearch.SearchGovOpensearch.client",
-        return_value=mock_opensearch_client,
-    ):
-        monkeypatch.setattr(time, "sleep", lambda _: True)
-        monkeypatch.setattr("search_gov_crawler.benchmark.init_scheduler", lambda: MockScheduler())  # noqa: PLW0108
-        test_args = {
-            "allow_query_string": True,
-            "allowed_domains": "unit-test.example.com",
-            "allowed_domains_strict": False,
-            "starting_urls": "https://unit-test.example.com",
-            "handle_javascript": False,
-            "output_target": "csv",
-            "runtime_offset_seconds": 0,
-            "depth_limit": 3,
-            "allow_paths": "/good-stuff-here",
-            "deny_paths": "/deny-path1/,/deny-path2/",
-        }
-        with caplog.at_level("INFO"):
-            benchmark_from_args(**test_args)
-
-        expected_log_msg = (
-            "Starting benchmark from args! allow_query_string=True allowed_domains=unit-test.example.com "
-            "allowed_domains_strict=False starting_urls=https://unit-test.example.com handle_javascript=False "
-            "output_target=csv runtime_offset_seconds=0 depth_limit=3 allow_paths=/good-stuff-here "
-            "deny_paths=/deny-path1/,/deny-path2/"
-        )
-        assert expected_log_msg in caplog.messages
+    mocker.patch("time.sleep", return_value=True)
 
 
-def test_benchmark_from_file(caplog, monkeypatch, mock_opensearch_client):
-    with patch(
-        "search_gov_crawler.indexing.opensearch.SearchGovOpensearch.client",
-        return_value=mock_opensearch_client,
-    ):
-        monkeypatch.setattr(time, "sleep", lambda _: True)
-        monkeypatch.setattr("search_gov_crawler.benchmark.init_scheduler", lambda: MockScheduler())  # noqa: PLW0108
+@pytest.mark.usefixtures("mocks_for_benchmark")
+def test_benchmark_from_args(caplog):
 
-        input_file = Path(__file__).parent.parent / "crawl-sites-test.json"
-        with caplog.at_level("INFO"):
-            benchmark_from_file(input_file=input_file, runtime_offset_seconds=0)
+    test_args = {
+        "allow_query_string": True,
+        "allowed_domains": "unit-test.example.com",
+        "allowed_domains_strict": False,
+        "starting_urls": "https://unit-test.example.com",
+        "handle_javascript": False,
+        "output_target": "csv",
+        "runtime_offset_seconds": 0,
+        "depth_limit": 3,
+        "allow_paths": "/good-stuff-here",
+        "deny_paths": "/deny-path1/,/deny-path2/",
+        "sitemap_domains": "unit-test.example.com",
+        "sitemap_urls": "https://unit-test.example.com/sitemap.xml",
+    }
+    with caplog.at_level("INFO"):
+        benchmark_from_args(spider="domain_spider", **test_args)
 
-        assert (
-            "Starting benchmark from file! input_file=crawl-sites-test.json runtime_offset_seconds=0" in caplog.messages
-        )
+    expected_log_msg = (
+        "Starting benchmark for domain_spider from args! allow_query_string=True "
+        "allowed_domains=unit-test.example.com allowed_domains_strict=False "
+        "starting_urls=https://unit-test.example.com handle_javascript=False "
+        "output_target=csv runtime_offset_seconds=0 depth_limit=3 allow_paths=/good-stuff-here "
+        "deny_paths=/deny-path1/,/deny-path2/"
+    )
+    assert expected_log_msg in caplog.messages
+
+
+@pytest.mark.usefixtures("mocks_for_benchmark")
+def test_benchmark_from_file(caplog):
+    input_file = Path(__file__).parent.parent / "crawl-sites-test.json"
+    with caplog.at_level("INFO"):
+        benchmark_from_file(input_file=input_file, spider="domain_spider", runtime_offset_seconds=0)
+
+    assert (
+        "Starting benchmark for domain_spider from file! input_file=crawl-sites-test.json runtime_offset_seconds=0"
+        in caplog.messages
+    )
 
 
 def test_benchmark_from_file_missing_file():
     input_file = Path("/does/not/exist.json")
     with pytest.raises(FileNotFoundError, match=f"Input file {input_file} does not exist!"):
-        benchmark_from_file(input_file=input_file, runtime_offset_seconds=0)
+        benchmark_from_file(input_file=input_file, spider="domain_spider", runtime_offset_seconds=0)
 
 
 @pytest.fixture
@@ -175,6 +163,8 @@ def benchmark_test_args():
         depth_limit=3,
         allow_paths=["/good-stuff"],
         deny_paths=["/deny-path1/", "/deny-path2/"],
+        sitemap_domains="example.com",
+        sitemap_urls=["https://www.example.com/sitemap.xml"],
         job_id=None,
     )
 
@@ -193,8 +183,8 @@ def from_crawl_configs_test_args():
         allow_paths=["/good-stuff"],
         deny_paths=["/deny-path1/", "/deny-path2/"],
         schedule="* * * * *",
-        sitemap_schedule=None,
-        sitemap_urls=None,
+        sitemap_schedule="* * * * MON",
+        sitemap_urls=["https://www.example.com/sitemap.xml"],
         sitemap_domains="example.com",
     )
     return BenchmarkJobArguments.from_crawl_config(runtime_offset_seconds=5, crawl_config=crawl_config)
@@ -215,5 +205,7 @@ def test_benchmark_job_arguments(request, benchmark_job_args):
         "depth_limit": 3,
         "allow_paths": ["/good-stuff"],
         "deny_paths": ["/deny-path1/", "/deny-path2/"],
+        "sitemap_domains": "example.com",
+        "sitemap_urls": ["https://www.example.com/sitemap.xml"],
         "job_id": None,
     }
