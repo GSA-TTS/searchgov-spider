@@ -68,10 +68,12 @@ def test_create_apscheduler_job(handle_javascript, spider_arg):
         depth_limit=3,
         allow_paths=["/good-stuff"],
         deny_paths=["/deny-path1/", "/deny-path2/"],
+        sitemap_domains="example.com",
+        sitemap_urls=["https://www.example.com/sitemap.xml"],
         job_id=None,
     )
 
-    assert create_apscheduler_job(benchmark_job_args=test_args) == {
+    assert create_apscheduler_job(spider="domain_spider", benchmark_job_args=test_args) == {
         "func": scrapy_scheduler.run_scrapy_crawl,
         "id": f"benchmark - {test_args.name}",
         "name": f"benchmark - {test_args.name}",
