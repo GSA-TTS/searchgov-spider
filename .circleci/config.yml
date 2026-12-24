@@ -71,7 +71,7 @@ jobs:
       - run:
           name: Verify Jsonnet Formatting
           command: |
-            jsonnetfmt --test ${DOMAINS_PATH}/*.jsonnet ${DOMAINS_PATH}/*.libsonnet tests/jsonnet/*.libsonnet
+            jsonnetfmt --test ${DOMAINS_PATH}/*.jsonnet ${DOMAINS_PATH}/crawl_sites/*.libsonnet tests/jsonnet/*.libsonnet
       - run:
           name: Verify Up-to-date JSON Files
           command: |
