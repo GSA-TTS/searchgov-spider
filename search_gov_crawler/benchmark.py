@@ -183,7 +183,7 @@ def benchmark_from_file(input_file: Path, spider: str, runtime_offset_seconds: i
         time.sleep(runtime_offset_seconds + 2)
         scheduler.shutdown()  # this will wait until all jobs are finished
     else:
-        log.info("No jobs present in %s for spider %s Stopping benchmark process.", input_file, spider)
+        log.info("No jobs present in %s for spider %s Stopping benchmark process.", input_file.name, spider)
 
 
 def benchmark_from_args(  # noqa: PLR0913,PLR0917

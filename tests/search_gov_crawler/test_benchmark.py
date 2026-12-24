@@ -132,13 +132,29 @@ def test_benchmark_from_args(caplog):
 
 
 @pytest.mark.usefixtures("mocks_for_benchmark")
-def test_benchmark_from_file(caplog):
-    input_file = Path(__file__).parent.parent / "crawl-sites-test.json"
+def test_benchmark_from_file(caplog, crawl_sites_test_file):
+
     with caplog.at_level("INFO"):
-        benchmark_from_file(input_file=input_file, spider="domain_spider", runtime_offset_seconds=0)
+        benchmark_from_file(input_file=crawl_sites_test_file, spider="domain_spider", runtime_offset_seconds=0)
 
     assert (
         "Starting benchmark for domain_spider from file! input_file=crawl-sites-test.json runtime_offset_seconds=0"
+        in caplog.messages
+    )
+
+
+@pytest.mark.usefixtures("mocks_for_benchmark")
+def test_benchmark_from_file_nothing_scheduled(mocker, caplog, crawl_sites_test_file):
+    mock_scheduler = mocker.MagicMock()
+    mock_scheduler.add_job.return_value = True
+    mock_scheduler.get_jobs.return_value = []
+    mocker.patch("search_gov_crawler.benchmark.init_scheduler", return_value=mock_scheduler)
+
+    with caplog.at_level("INFO"):
+        benchmark_from_file(input_file=crawl_sites_test_file, spider="domain_spider", runtime_offset_seconds=0)
+
+    assert (
+        "No jobs present in crawl-sites-test.json for spider domain_spider Stopping benchmark process."
         in caplog.messages
     )
 
