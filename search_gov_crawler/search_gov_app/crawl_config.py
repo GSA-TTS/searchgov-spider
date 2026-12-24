@@ -1,5 +1,6 @@
 import json
 import logging
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Self
@@ -36,12 +37,13 @@ class CrawlConfig:
     starting_urls: str
     output_target: str
     depth_limit: int
+    sitemap_domains: str
     job_id: str | None = field(default=None, init=False)
     allow_paths: list | None = None
     deny_paths: list | None = None
     schedule: str | None = None
+    sitemap_schedule: str | None = None
     sitemap_urls: list | None = None
-    check_sitemap_hours: int | None = None
 
     def __post_init__(self):
         """Populate id field and perform validation"""
@@ -114,20 +116,21 @@ class CrawlConfig:
             )
             raise CrawlConfigValidationError(msg)
 
-        # validate schedule
-        if self.schedule:
-            try:
-                CronTrigger.from_crontab(self.schedule)
-            except ValueError as err:
-                msg = f"Invalid cron expression in schedule value: {self.schedule}"
-                raise CrawlConfigValidationError(msg) from err
+        # validate schedules
+        for field_name in ("schedule", "sitemap_schedule"):
+            if field_value := getattr(self, field_name):
+                try:
+                    CronTrigger.from_crontab(field_value)
+                except ValueError as err:
+                    msg = f"Invalid cron expression in {field_name} value: {field_value}"
+                    raise CrawlConfigValidationError(msg) from err
 
-        # validate allowed_paths only contains letters and periods
-        if self.allowed_domains:
-            domains = self.allowed_domains.split(",")
+        # validate allowed_domains and sitemap_domains only contains letters and periods
+        for field_name in ("allowed_domains", "sitemap_domains"):
+            domains = getattr(self, field_name).split(",")
             for domain in domains:
                 if not self._domain_name_is_valid(domain):
-                    msg = f"Invalid allowed_domains entry: {domain}. Not properly formatted!"
+                    msg = f"Invalid {field_name} entry: {domain}. Not properly formatted!"
                     raise CrawlConfigValidationError(msg)
 
         if self.starting_urls:
@@ -135,6 +138,12 @@ class CrawlConfig:
             for starting_url in starting_urls:
                 if not self._starting_url_is_valid(starting_url):
                     msg = f"Invalid starting_urls entry: {starting_url}. Not properly formatted!"
+                    raise CrawlConfigValidationError(msg)
+
+        if self.sitemap_urls:
+            for sitemap_url in self.sitemap_urls:
+                if not self._starting_url_is_valid(sitemap_url):
+                    msg = f"Invalid sitemap_urls entry: {sitemap_url}. Not properly formatted!"
                     raise CrawlConfigValidationError(msg)
 
     def _validate_required_fields(self) -> None:
@@ -147,8 +156,8 @@ class CrawlConfig:
                 "allow_paths",
                 "deny_paths",
                 "sitemap_urls",
-                "check_sitemap_hours",
                 "job_id",
+                "sitemap_schedule",
             }:
                 pass
             elif getattr(self, cls_field.name) is None:
@@ -181,6 +190,8 @@ class CrawlConfigs:
         """Perform validations on entire list"""
         unique_job_ids = set()
         unique_domains_by_target = set()
+        unique_scheduled_sitemap_domains = set()
+
         for site in self:
             job_id = site.job_id
             if job_id in unique_job_ids:
@@ -188,6 +199,15 @@ class CrawlConfigs:
                 raise CrawlConfigsValidationError(msg)
 
             unique_job_ids.add(job_id)
+
+            if site.sitemap_schedule:
+                sitemap_domains = site.sitemap_domains
+                for sitemap_domain in sitemap_domains.split(","):
+                    if sitemap_domain in unique_scheduled_sitemap_domains:
+                        msg = f"Duplicate Scheduled Sitemap domain found: {sitemap_domain} in site:\n{site}"
+                        raise CrawlConfigsValidationError(msg)
+
+                    unique_scheduled_sitemap_domains.add(sitemap_domain)
 
             site_key = f"{site.output_target}::{site.allowed_domains}::{site.allow_paths}"
             if site_key in unique_domains_by_target:
@@ -220,6 +240,8 @@ class CrawlConfigs:
             # these fields do not exist in the source table
             record["allow_paths"] = None
             record["allowed_domains_strict"] = False
+            record["sitemap_domains"] = record["allowed_domains"]
+            record["sitemap_schedule"] = None
 
         crawl_configs = []
         for record in records:
@@ -245,6 +267,6 @@ class CrawlConfigs:
         crawl_configs = [CrawlConfig(**record) for record in records]
         return cls(crawl_configs)
 
-    def scheduled(self):
+    def scheduled(self) -> Iterator[CrawlConfig]:
         """Yield only records that have a schedule"""
-        yield from (crawl_config for crawl_config in self if crawl_config.schedule)
+        yield from (crawl_config for crawl_config in self if crawl_config.schedule or crawl_config.sitemap_schedule)

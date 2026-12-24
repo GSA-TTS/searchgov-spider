@@ -6,18 +6,14 @@ So as to have better control and readabilty of these configuration files, we use
 brew install jsonnet
 ```
 
-### Legacy Files
-We are maintaining a few files that spider used to use to create crawl sites files in the case that we need to reference them.  They are not used to generate any crawl site data.  You can access the files in the [legacy_files](legacy_files) folder.
-
 ### Domain Configuration Files
 In the config directory, there is one file for each of the different output targets we support (opensearch as the default and an option to write links out as csv) as well as a common file imported by the other domain files that contains code used by all others.  These files contain all attributes necessary to have the spider run a domain.
 
-- domains_csv.libsonnet: contains configuration for domains with an output target of `csv`.
-- domains_opensearch.libsonnet: contains configuration for domains with an output target of `opensearch`.
+- domains.libsonnet: contains configuration for all searchgov domains
 - domain_config.libsonnet: contains source for `DomainConfig` function used to generate domain configurations for all output targets.
 
 ### Domain Configuration
-A shared DomainConfig function is used to generate crawl site records in a specific format. When creating a new domain, choose the file that matches the output target and add a record to the file similar to the example below.  Additional options exist for restricting the domain to a speciic environment, or passing in additional spider arguments.  See the [DomainConfig](config/domain_config.libsonnet) function for more details.
+A shared DomainConfig function is used to generate crawl site records in a specific format. When creating a new domain, choose the file that matches the output target and add a record to the file similar to the example below.  Additional options exist for restricting the domain to a speciic environment, or passing in additional spider arguments.  See the [DomainConfig](domain_config.libsonnet) function for more details.
 
 ```bash
   {
@@ -42,7 +38,7 @@ To run any of these steps individually, see instuctions below.
 Use the `jsonnetfmt` command to check formatting prior to commiting and changes:
 ```bash
 cd search_gov_crawler/domains
-jsonnetfmt -i *.jsonnet config/*.libsonnet
+jsonnetfmt -i *.jsonnet *.libsonnet
 ```
 or use our Makefile
 ```bash

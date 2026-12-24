@@ -58,7 +58,7 @@ class SearchgovSitemapSpider(SitemapSpider):
         output_target: str = "opensearch",
         handle_javascript: bool = False,
         sitemap_urls: OptionalStrOrSequence = None,
-        started_by: str = SpiderStartedBy.MANUAL.value,
+        started_by: str = SpiderStartedBy.MANUAL.with_spider_name(name=name),
         **kwargs,
     ):
 

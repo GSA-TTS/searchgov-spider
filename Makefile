@@ -23,6 +23,12 @@ project-requirements:
 	$(PYTHON) -m pip install --upgrade pip
 	$(PYTHON) -m pip install -r requirements.txt
 
+.PHONY: check-jsonnet
+check-jsonnet:
+	@command -v jsonnet >/dev/null 2>&1 || { \
+		echo "Error: jsonnet is not installed. Please install it first." >&2; \
+		exit 1; \
+	}
 # --- Spider Manual Testing ---
 
 WWW_GSA_GOV_CRAWL_ARGS = \
@@ -36,11 +42,11 @@ crawl-www.gsa.gov: project-requirements
 # --- Schedule Management ---
 
 .PHONY: schedule-format
-schedule-format:
-	cd search_gov_crawler/domains && jsonnetfmt -i *.jsonnet config/*.libsonnet
+schedule-format: check-jsonnet
+	cd search_gov_crawler/domains && jsonnetfmt -i *.jsonnet crawl_sites/*.libsonnet
 
 .PHONY: schedule-generate
-schedule-generate:
+schedule-generate: check-jsonnet
 	cd search_gov_crawler/domains && jsonnet -m . crawl-sites.jsonnet
 
 .PHONY: schedule-markdown
@@ -52,7 +58,7 @@ schedule: schedule-format schedule-generate schedule-markdown
 
 # --- Testing & Quality Assurance ---
 
-.PHONY: tests
+.PHONY: test-python
 tests: project-requirements
 	$(PYTHON) -m pytest tests
 
@@ -72,6 +78,12 @@ ruff-check: project-requirements
 .PHONY: ruff-all
 ruff-all: ruff-format ruff-check
 
+.PHONY: test-jsonnet
+test-jsonnet: check-jsonnet
+	jsonnet tests/jsonnet/test_all.libsonnet
+
+.PHONY: tests
+tests: test-jsonnet test-python
 # --- Docker Operations ---
 
 .PHONY: docker-build

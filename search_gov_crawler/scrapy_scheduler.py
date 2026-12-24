@@ -39,34 +39,54 @@ CRAWL_SITES_FILE = (
 
 def transform_crawl_configs(crawl_configs: CrawlConfigs) -> list[dict]:
     """
-    Transform crawl sites records into a format that can be used to create apscheduler jobs.  Only
-    scheduler jobs that have a value for the `schedule` field.
+    Transform crawl sites records into a format that can be used to create apscheduler jobs.  CrawlConfig
+    entries can have a `schedule` or `sitemap_schedule` field which can indicate two distict jobs but start
+    different spiders.
     """
 
     transformed_crawl_configs = []
 
     for crawl_config in crawl_configs.scheduled():
-        job_name = crawl_config.name
-        transformed_crawl_configs.append(
-            {
-                "func": run_scrapy_crawl,
-                "id": crawl_config.job_id,
-                "name": job_name,
-                "trigger": CronTrigger.from_crontab(expr=crawl_config.schedule, timezone="UTC"),
-                "kwargs": {
-                    "spider": ("domain_spider" if not crawl_config.handle_javascript else "domain_spider_js"),
-                    "allow_query_string": crawl_config.allow_query_string,
-                    "allowed_domains": crawl_config.allowed_domains,
-                    "allowed_domains_strict": crawl_config.allowed_domains_strict,
-                    "start_urls": crawl_config.starting_urls,
-                    "output_target": crawl_config.output_target,
-                    "depth_limit": crawl_config.depth_limit,
-                    "allow_paths": crawl_config.allow_paths or [],
-                    "deny_paths": crawl_config.deny_paths or [],
-                    "started_by": SpiderStartedBy.SCHEDULED.value,
+        if crawl_config.schedule:
+            spider_name = "domain_spider" if not crawl_config.handle_javascript else "domain_spider_js"
+            transformed_crawl_configs.append(
+                {
+                    "func": run_scrapy_crawl,
+                    "id": crawl_config.job_id,
+                    "name": crawl_config.name,
+                    "trigger": CronTrigger.from_crontab(expr=crawl_config.schedule, timezone="UTC"),
+                    "kwargs": {
+                        "spider": spider_name,
+                        "allow_query_string": crawl_config.allow_query_string,
+                        "allowed_domains": crawl_config.allowed_domains,
+                        "allowed_domains_strict": crawl_config.allowed_domains_strict,
+                        "start_urls": crawl_config.starting_urls,
+                        "output_target": crawl_config.output_target,
+                        "depth_limit": crawl_config.depth_limit,
+                        "allow_paths": crawl_config.allow_paths or [],
+                        "deny_paths": crawl_config.deny_paths or [],
+                        "started_by": SpiderStartedBy.SCHEDULED.with_spider_name(name=spider_name),
+                    },
                 },
-            },
-        )
+            )
+        if crawl_config.sitemap_schedule:
+            spider_name = "sitemap_spider"
+            transformed_crawl_configs.append(
+                {
+                    "func": run_scrapy_crawl,
+                    "id": crawl_config.job_id,
+                    "name": crawl_config.name,
+                    "trigger": CronTrigger.from_crontab(expr=crawl_config.sitemap_schedule, timezone="UTC"),
+                    "kwargs": {
+                        "spider": spider_name,
+                        "output_target": crawl_config.output_target,
+                        "handle_javascript": crawl_config.handle_javascript,
+                        "sitemap_domains": crawl_config.sitemap_domains,
+                        "sitemap_urls": crawl_config.sitemap_urls or [],
+                        "started_by": SpiderStartedBy.SCHEDULED.with_spider_name(name=spider_name),
+                    },
+                }
+            )
 
     return transformed_crawl_configs
 

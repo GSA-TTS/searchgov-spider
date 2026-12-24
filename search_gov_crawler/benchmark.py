@@ -67,6 +67,8 @@ class BenchmarkJobArguments:
     depth_limit: int
     allow_paths: list
     deny_paths: list
+    sitemap_urls: list
+    sitemap_domains: str
     job_id: str | None = None
 
     @classmethod
@@ -84,6 +86,8 @@ class BenchmarkJobArguments:
             depth_limit=crawl_config.depth_limit,
             allow_paths=crawl_config.allow_paths or [],
             deny_paths=crawl_config.deny_paths or [],
+            sitemap_urls=crawl_config.sitemap_urls or [],
+            sitemap_domains=crawl_config.sitemap_domains,
             job_id=None,
         )
 
@@ -108,17 +112,14 @@ def init_scheduler() -> BackgroundScheduler:
     )
 
 
-def create_apscheduler_job(benchmark_job_args: BenchmarkJobArguments) -> dict:
+def create_apscheduler_job(spider: str, benchmark_job_args: BenchmarkJobArguments) -> dict:
     """Creates job record in format needed by apscheduler"""
 
-    job_name = f"benchmark - {benchmark_job_args.name}"
+    spider_name = f"{spider}_js" if spider.startswith("domain") and benchmark_job_args.handle_javascript else spider
+    job_name = f"benchmark - {benchmark_job_args.name} - {spider_name}"
 
-    return {
-        "func": run_scrapy_crawl,
-        "id": benchmark_job_args.job_id or job_name,
-        "name": job_name,
-        "next_run_time": datetime.now(tz=UTC) + timedelta(seconds=benchmark_job_args.runtime_offset_seconds),
-        "kwargs": {
+    if spider_name.startswith("domain"):
+        spider_kwargs = {
             "spider": "domain_spider" if not benchmark_job_args.handle_javascript else "domain_spider_js",
             "allow_query_string": benchmark_job_args.allow_query_string,
             "allowed_domains": benchmark_job_args.allowed_domains,
@@ -128,14 +129,30 @@ def create_apscheduler_job(benchmark_job_args: BenchmarkJobArguments) -> dict:
             "depth_limit": benchmark_job_args.depth_limit,
             "allow_paths": benchmark_job_args.allow_paths or [],
             "deny_paths": benchmark_job_args.deny_paths or [],
-            "started_by": SpiderStartedBy.MANUAL.value,
-        },
+            "started_by": SpiderStartedBy.MANUAL.with_spider_name(name=spider_name),
+        }
+    else:
+        spider_kwargs = {
+            "spider": spider_name,
+            "output_target": benchmark_job_args.output_target,
+            "sitemap_domains": benchmark_job_args.sitemap_domains,
+            "sitemap_urls": benchmark_job_args.sitemap_urls or [],
+            "handle_javascript": benchmark_job_args.handle_javascript,
+            "started_by": SpiderStartedBy.MANUAL.with_spider_name(name=spider_name),
+        }
+
+    return {
+        "func": run_scrapy_crawl,
+        "id": benchmark_job_args.job_id or job_name,
+        "name": job_name,
+        "next_run_time": datetime.now(tz=UTC) + timedelta(seconds=benchmark_job_args.runtime_offset_seconds),
+        "kwargs": spider_kwargs,
     }
 
 
-def benchmark_from_file(input_file: Path, runtime_offset_seconds: int):
+def benchmark_from_file(input_file: Path, spider: str, runtime_offset_seconds: int):
     """
-    Run a benchmark process using input from a file.
+    Run a benchmark process using the specified spider process based input from a file.
 
     The maximum number of jobs allowed to run at once is set by the scheduler but here we control
     how jobs not yet running behave.  The `max_instance` arg ensures only a single job with a given
@@ -149,8 +166,8 @@ def benchmark_from_file(input_file: Path, runtime_offset_seconds: int):
         msg = f"Input file {input_file} does not exist!"
         raise FileNotFoundError(msg)
 
-    msg = "Starting benchmark from file! input_file=%s runtime_offset_seconds=%s"
-    log.info(msg, input_file.name, runtime_offset_seconds)
+    msg = "Starting benchmark for %s from file! input_file=%s runtime_offset_seconds=%s"
+    log.info(msg, spider, input_file.name, runtime_offset_seconds)
     crawl_configs = CrawlConfigs.from_file(file=input_file)
 
     scheduler = init_scheduler()
@@ -158,14 +175,19 @@ def benchmark_from_file(input_file: Path, runtime_offset_seconds: int):
         from_file_job_args = BenchmarkJobArguments.from_crawl_config(
             runtime_offset_seconds=runtime_offset_seconds, crawl_config=crawl_config
         )
-        apscheduler_job = create_apscheduler_job(benchmark_job_args=from_file_job_args)
+        apscheduler_job = create_apscheduler_job(spider=spider, benchmark_job_args=from_file_job_args)
         scheduler.add_job(**apscheduler_job, jobstore="memory")
-    scheduler.start()
-    time.sleep(runtime_offset_seconds + 2)
-    scheduler.shutdown()  # this will wait until all jobs are finished
+
+    if len(scheduler.get_jobs()):
+        scheduler.start()
+        time.sleep(runtime_offset_seconds + 2)
+        scheduler.shutdown()  # this will wait until all jobs are finished
+    else:
+        log.info("No jobs present in %s for spider %s Stopping benchmark process.", input_file.name, spider)
 
 
-def benchmark_from_args(
+def benchmark_from_args(  # noqa: PLR0913,PLR0917
+    spider: str,
     allow_query_string: bool,  # noqa: FBT001
     allowed_domains: str,
     allowed_domains_strict: bool,  # noqa: FBT001
@@ -176,28 +198,36 @@ def benchmark_from_args(
     depth_limit: int,
     allow_paths: str,
     deny_paths: str,
+    sitemap_domains: str,
+    sitemap_urls: str,
 ):
     """Run an individual benchmarking job based on args"""
 
-    msg = (
-        "Starting benchmark from args! "
-        "allow_query_string=%s allowed_domains=%s allowed_domains_strict=%s starting_urls=%s "
-        "handle_javascript=%s output_target=%s runtime_offset_seconds=%s "
-        "depth_limit=%s allow_paths=%s deny_paths=%s"
-    )
-    log.info(
-        msg,
-        allow_query_string,
-        allowed_domains,
-        allowed_domains_strict,
-        starting_urls,
-        handle_javascript,
-        output_target,
-        runtime_offset_seconds,
-        depth_limit,
-        allow_paths,
-        deny_paths,
-    )
+    msg = "Starting benchmark for %s from args! "
+    if spider.startswith("domain"):
+        msg += (
+            "allow_query_string=%s allowed_domains=%s allowed_domains_strict=%s starting_urls=%s "
+            "handle_javascript=%s output_target=%s runtime_offset_seconds=%s "
+            "depth_limit=%s allow_paths=%s deny_paths=%s"
+        )
+        log_fields = (
+            allow_query_string,
+            allowed_domains,
+            allowed_domains_strict,
+            starting_urls,
+            handle_javascript,
+            output_target,
+            runtime_offset_seconds,
+            depth_limit,
+            allow_paths,
+            deny_paths,
+        )
+
+    elif spider == "sitemap_spider":
+        msg += "sitemap_domains=%s sitemap_urls=%s output_target=%s handle_javascript=%s"
+        log_fields = (sitemap_domains, sitemap_urls, output_target, handle_javascript)
+
+    log.info(msg, spider, *log_fields)
 
     from_args_job_args = BenchmarkJobArguments(
         name="benchmark",
@@ -211,21 +241,31 @@ def benchmark_from_args(
         depth_limit=depth_limit,
         allow_paths=allow_paths.split(","),
         deny_paths=deny_paths.split(","),
+        sitemap_domains=sitemap_domains,
+        sitemap_urls=sitemap_urls.split(","),
         job_id=None,
     )
 
     scheduler = init_scheduler()
-    apscheduler_job = create_apscheduler_job(benchmark_job_args=from_args_job_args)
+    apscheduler_job = create_apscheduler_job(spider="", benchmark_job_args=from_args_job_args)
     scheduler.add_job(**apscheduler_job, jobstore="memory")
     scheduler.start()
     time.sleep(runtime_offset_seconds + 2)
     scheduler.shutdown()  # wait until all jobs are finished
 
 
-if __name__ == "__main__":
-    no_input_arg = all(arg not in sys.argv for arg in ["-f", "--input_file"])
+def parse_benchmark_args(cli_args: list[str]) -> argparse.Namespace:
+    """Parse incoming CLI args and return args back to main"""
+
+    input_file_arg = all(arg not in cli_args for arg in ["-f", "--input_file"])
 
     parser = argparse.ArgumentParser(description="Run a scrapy schedule or benchmark based on input.")
+    parser.add_argument(
+        "spider_name",
+        type=str,
+        choices=("domain_spider", "sitemap_spider"),
+        help="Name of the spider to use for this run",
+    )
     parser.add_argument(
         "-f",
         "--input_file",
@@ -237,7 +277,7 @@ if __name__ == "__main__":
         "--allowed_domains",
         type=str,
         help="domains allowed to crawl",
-        required=no_input_arg,
+        required=not input_file_arg,
     )
     parser.add_argument(
         "-ds",
@@ -251,7 +291,7 @@ if __name__ == "__main__":
         "--starting_urls",
         type=str,
         help="url used to start crawl",
-        required=no_input_arg,
+        required=not input_file_arg,
     )
     parser.add_argument(
         "-o",
@@ -304,9 +344,30 @@ if __name__ == "__main__":
         default="",
         help="Comma separated list of paths to allow",
     )
+    parser.add_argument(
+        "-sd",
+        "--sitemap_domains",
+        type=str,
+        help="sitemap domains to use to search for sitemaps (required for sitemap spider",
+    )
+    parser.add_argument(
+        "-su",
+        "--sitemap_urls",
+        type=str,
+        help="Sitemap URLs to use as input",
+    )
     args = parser.parse_args()
 
-    if no_input_arg:
+    if args.action == "deploy" and args.env is None:
+        parser.error("--env is required when action is 'deploy'")
+
+    return args
+
+
+if __name__ == "__main__":
+    args = parse_benchmark_args(cli_args=sys.argv)
+
+    if not args.input_file:
         benchmark_args = {
             "allow_query_string": args.allow_query_string,
             "allowed_domains": args.allowed_domains,
@@ -318,7 +379,11 @@ if __name__ == "__main__":
             "depth_limit": args.depth_limit,
             "allow_paths": args.allow_paths,
             "deny_paths": args.deny_paths,
+            "sitemap_domains": args.sitemap_domains,
+            "sitemap_url": args.sitemap_urls,
         }
-        benchmark_from_args(**benchmark_args)
+        benchmark_from_args(spider=args.spider_name, **benchmark_args)
     else:
-        benchmark_from_file(input_file=Path(args.input_file), runtime_offset_seconds=args.runtime_offset)
+        benchmark_from_file(
+            spider=args.spider_name, input_file=Path(args.input_file), runtime_offset_seconds=args.runtime_offset
+        )

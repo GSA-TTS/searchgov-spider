@@ -23,6 +23,7 @@ def fixture_base_crawl_config_args() -> dict:
         "output_target": "csv",
         "starting_urls": "https://www.example.com",
         "depth_limit": 3,
+        "sitemap_domains": "example.com",
     }
 
 
@@ -39,6 +40,10 @@ def test_valid_crawl_config(base_crawl_config_args):
         {"deny_paths": ["/path1/", "/path2/"]},
         {"allow_paths": None},
         {"allow_paths": ["/path1", "path2/"]},
+        {"sitemap_schedule": None},
+        {"sitemap_schedule": "* * * 1 1"},
+        {"sitemap_urls": []},
+        {"sitemap_urls": ["https://www.example.gov/sitemap.xml", "https://www.example.gov/sitemap2.xml"]},
     ],
 )
 def test_valid_crawl_config_optional_fields(base_crawl_config_args, optional_args):
@@ -54,9 +59,9 @@ def test_crawl_config_to_dict(base_crawl_config_args, exclude):
         "schedule": None,
         "allow_paths": None,
         "deny_paths": None,
-        "check_sitemap_hours": None,
         "sitemap_urls": None,
         "job_id": cs.job_id,
+        "sitemap_schedule": None,
     }
 
     for field in exclude:
@@ -72,6 +77,7 @@ def test_crawl_config_to_dict(base_crawl_config_args, exclude):
         ("name",),
         ("allow_query_string",),
         ("allowed_domains",),
+        ("sitemap_domains",),
         ("handle_javascript", "starting_urls"),
     ],
 )
@@ -96,6 +102,9 @@ def test_invalid_crawl_config_missing_field(fields, base_crawl_config_args):
         ("starting_urls", {"some": "dict"}, "type", str),
         ("schedule", True, "one of types", ["str", "NoneType"]),
         ("deny_paths", 10, "one of types", ["list", "NoneType"]),
+        ("sitemap_domains", True, "type", str),
+        ("sitemap_schedule", True, "one of types", ["str", "NoneType"]),
+        ("sitemap_urls", {"some": "dict"}, "one of types", ["list", "NoneType"]),
     ],
 )
 def test_invalid_crawl_config_wrong_type(base_crawl_config_args, field, new_value, log_text, expected_type):
@@ -129,18 +138,51 @@ def test_invalid_crawl_config_duplicate_path_field(base_crawl_config_args, path_
         CrawlConfig(**test_args)
 
 
-@pytest.mark.parametrize(("invalid_allowed_domain"), ["c.o", "exampledotgov", "hi!there.gov/"])
-def test_invalid_crawl_config_invalid_allowed_domain(base_crawl_config_args, invalid_allowed_domain):
-    base_crawl_config_args["allowed_domains"] = invalid_allowed_domain
-    match = f"Invalid allowed_domains entry: {invalid_allowed_domain}. Not properly formatted!"
+@pytest.mark.parametrize(
+    ("invalid_field", "invalid_domain"),
+    [
+        ("allowed_domains", "c.o"),
+        ("sitemap_domains", "c.o"),
+        ("allowed_domains", "exampledotgov"),
+        ("sitemap_domains", "exampledotgov"),
+        ("allowed_domains", "hi!there.gov/"),
+        ("sitemap_domains", "hi!there.gov/"),
+    ],
+)
+def test_invalid_crawl_config_invalid_allowed_domain(base_crawl_config_args, invalid_field, invalid_domain):
+    base_crawl_config_args[invalid_field] = invalid_domain
+    match = f"Invalid {invalid_field} entry: {invalid_domain}. Not properly formatted!"
     with pytest.raises(CrawlConfigValidationError, match=match):
         CrawlConfig(**base_crawl_config_args)
 
 
-@pytest.mark.parametrize(("invalid_starting_url"), ["www.example.gov", "http://www.example.gov", "https://c.o"])
-def test_invalid_crawl_config_invalid_starting_url(base_crawl_config_args, invalid_starting_url):
-    base_crawl_config_args["starting_urls"] = invalid_starting_url
-    match = f"Invalid starting_urls entry: {invalid_starting_url}. Not properly formatted!"
+@pytest.mark.parametrize(
+    ("invalid_field", "invalid_url", "message"),
+    [
+        ("starting_urls", "www.example.gov", "Invalid {} entry: {}. Not properly formatted!"),
+        (
+            "sitemap_urls",
+            "www.example.gov",
+            "Invalid type! Field {} with value {} must be one of types ['list', 'NoneType']",
+        ),
+        ("starting_urls", "http://www.example.gov", "Invalid {} entry: {}. Not properly formatted!"),
+        (
+            "sitemap_urls",
+            "http://www.example.gov",
+            "Invalid type! Field {} with value {} must be one of types ['list', 'NoneType']",
+        ),
+        ("starting_urls", "https://c.o", "Invalid {} entry: {}. Not properly formatted!"),
+        (
+            "sitemap_urls",
+            "https://c.o",
+            "Invalid type! Field {} with value {} must be one of types ['list', 'NoneType']",
+        ),
+        ("sitemap_urls", ["https://c.o"], "Invalid {} entry: {}. Not properly formatted!"),
+    ],
+)
+def test_invalid_crawl_config_invalid_starting_url(base_crawl_config_args, invalid_field, invalid_url, message):
+    base_crawl_config_args[invalid_field] = invalid_url
+    match = re.escape(message.format(invalid_field, invalid_url[0] if isinstance(invalid_url, list) else invalid_url))
     with pytest.raises(CrawlConfigValidationError, match=match):
         CrawlConfig(**base_crawl_config_args)
 
@@ -168,13 +210,19 @@ def test_valid_crawl_configs_scheduled(base_crawl_config_args):
         "depth_limit": 3,
     }
 
+    sitemap_scheduled_crawl_config_args = base_crawl_config_args | {
+        "name": "sitemap crawl",
+        "allowed_domains": "sitemap.example.com",
+        "sitemap_schedule": "* * * * *",
+    }
     test_input = [
         CrawlConfig(**base_crawl_config_args),
         CrawlConfig(**different_crawl_config_args),
+        CrawlConfig(**sitemap_scheduled_crawl_config_args),
     ]
 
     cs = CrawlConfigs(test_input)
-    assert len(list(cs.scheduled())) == 1
+    assert len(list(cs.scheduled())) == 2
 
 
 def test_invalid_crawl_configs_duplicate_job_id(base_crawl_config_args):
@@ -193,6 +241,22 @@ def test_invalid_crawl_configs_duplicate_domain_in_target(base_crawl_config_args
         match=r".*allowed_domains, allow_paths, and output_target must be unique.*",
     ):
         CrawlConfigs([CrawlConfig(**base_crawl_config_args), CrawlConfig(**duplicate_job_id_args)])
+
+
+def test_invalid_crawl_configs_duplicate_sitemap_domains_scheduled(base_crawl_config_args):
+    sitemap_scheduled_config_args = base_crawl_config_args | {"sitemap_schedule": "1 1 * * MON"}
+    duplicated_sitemap_schedule_config_args = base_crawl_config_args | {
+        "sitemap_schedule": "1 1 * * MON",
+        "name": "test 2",
+    }
+
+    with pytest.raises(
+        CrawlConfigsValidationError,
+        match=r"Duplicate Scheduled Sitemap domain found.*",
+    ):
+        CrawlConfigs(
+            [CrawlConfig(**sitemap_scheduled_config_args), CrawlConfig(**duplicated_sitemap_schedule_config_args)]
+        )
 
 
 def test_invalid_craw_sites_cron_expression(base_crawl_config_args):
@@ -257,7 +321,6 @@ def fixture_valid_crawl_config():
         "schedule": "0 0 * * *",
         "allow_paths": '["/path3/]',
         "deny_paths": '["path1/", "path2/"]',
-        "check_sitemap_hours": None,
         "sitemap_urls": '["https://www.example.gov/sitemap.xml"]',
     }
 
@@ -287,7 +350,8 @@ def test_crawl_configs_from_database(monkeypatch, valid_crawl_config):
         "schedule": "0 0 * * *",
         "allow_paths": None,
         "deny_paths": ["path1/", "path2/"],
-        "check_sitemap_hours": None,
+        "sitemap_domains": "example.gov",
+        "sitemap_schedule": None,
         "sitemap_urls": ["https://www.example.gov/sitemap.xml"],
         "job_id": "test-from-db",
     }

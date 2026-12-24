@@ -71,13 +71,18 @@ jobs:
       - run:
           name: Verify Jsonnet Formatting
           command: |
-            jsonnetfmt --test ${DOMAINS_PATH}/*.jsonnet ${DOMAINS_PATH}/config/*.libsonnet
+            jsonnetfmt --test ${DOMAINS_PATH}/*.jsonnet ${DOMAINS_PATH}/crawl_sites/*.libsonnet tests/jsonnet/*.libsonnet
       - run:
           name: Verify Up-to-date JSON Files
           command: |
             jsonnet --multi ${DOMAINS_PATH} ${DOMAINS_PATH}/crawl-sites.jsonnet
             git diff ${DOMAINS_PATH} | tee git_diff_output
             if [ -s git_diff_output ]; then exit 1; else exit 0; fi
+      - run:
+          name: Run Jsonnet Tests
+          command: |
+              jsonnet tests/jsonnet/test_all.libsonnet
+
 
 workflows:
   lint-and-test:
