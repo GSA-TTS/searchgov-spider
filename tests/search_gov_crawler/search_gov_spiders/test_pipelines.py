@@ -241,6 +241,17 @@ def test_spiders_pipeline_close_spider(mocker, spiders_pipeline):
     mock_opensearch.return_value.batch_upload.assert_called_once()
 
 
+def test_spiders_pipeline_close_spider_opensearch_exception(caplog, mocker, spiders_pipeline):
+    mock_opensearch = mocker.patch("search_gov_crawler.search_gov_spiders.pipelines.pipelines.SearchGovOpensearch")
+    mock_opensearch.return_value.batch_upload.side_effect = [Exception("Uh-Uh-Uh You didn't say the magic word!")]
+    _ = spiders_pipeline.opensearch
+
+    with caplog.at_level("ERROR"):
+        spiders_pipeline.close_spider()
+
+    assert "Failed to upload Opensearch batch" in caplog.messages
+
+
 @pytest.mark.parametrize(
     "item",
     [
