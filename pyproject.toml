@@ -33,7 +33,10 @@ filterwarnings = [
 
 [tool.scrapy-lint]
 ignore = ["SCP13"]
+per-file-ignores = { "search_gov_crawler/search_gov_spiders/middlewares.py" = ["SCP40"] }
 known-settings = [
     "JSON_LOGGING_ENABLED",
     "SCHEDULER_DUPEFILTER_KEY",
+    "SITEMAP_DOWNLOAD_MAXSIZE",
+    "SITEMAP_DOWNLOAD_TIMEOUT",
 ]
