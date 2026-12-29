@@ -19,9 +19,6 @@ from scrapy.spiders import Spider
 
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 
-SITEMAP_DOWNLOAD_MAXSIZE = 30 * 1024 * 1024
-SITEMAP_DOWNLOAD_TIMEOUT = 30
-
 
 class SearchgovMiddlewareBase(BaseSpiderMiddleware):
     """Base middleware class that spider middlewares extend"""
@@ -311,8 +308,8 @@ class SearchGovSitemapRequestMiddleware(BaseSpiderMiddleware):
         # callback. Apply larger size and timeout limits to those only; requests for
         # pages listed inside a sitemap keep the common download settings.
         if getattr(request.callback, "__name__", None) == "_parse_sitemap":
-            request.meta["download_maxsize"] = SITEMAP_DOWNLOAD_MAXSIZE
-            request.meta["download_timeout"] = SITEMAP_DOWNLOAD_TIMEOUT
+            request.meta["download_maxsize"] = self.crawler.settings.get("SITEMAP_DOWNLOAD_MAXSIZE")
+            request.meta["download_timeout"] = self.crawler.settings.get("SITEMAP_DOWNLOAD_TIMEOUT")
 
         if self.crawler.spider.handle_javascript:
             request.meta["playwright"] = True

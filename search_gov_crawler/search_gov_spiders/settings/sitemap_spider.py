@@ -12,6 +12,10 @@ CONCURRENT_REQUESTS = 1
 CONCURRENT_REQUESTS_PER_DOMAIN = 1
 DOWNLOAD_DELAY = 1
 
+# Allow larger and slower sitemap downloads than the common settings.
+SITEMAP_DOWNLOAD_MAXSIZE = 30 * 1024 * 1024
+SITEMAP_DOWNLOAD_TIMEOUT = 30
+
 # settings for broad crawling
 SCHEDULER_PRIORITY_QUEUE = "scrapy.pqueues.DownloaderAwarePriorityQueue"
 
