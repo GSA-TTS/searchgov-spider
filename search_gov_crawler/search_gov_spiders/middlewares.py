@@ -308,8 +308,8 @@ class SearchGovSitemapRequestMiddleware(BaseSpiderMiddleware):
         # callback. Apply larger size and timeout limits to those only; requests for
         # pages listed inside a sitemap keep the common download settings.
         if getattr(request.callback, "__name__", None) == "_parse_sitemap":
-            request.meta["download_maxsize"] = self.crawler.settings.get("SITEMAP_DOWNLOAD_MAXSIZE")
-            request.meta["download_timeout"] = self.crawler.settings.get("SITEMAP_DOWNLOAD_TIMEOUT")
+            request.meta["download_maxsize"] = self.crawler.settings["SITEMAP_DOWNLOAD_MAXSIZE"]
+            request.meta["download_timeout"] = self.crawler.settings["SITEMAP_DOWNLOAD_TIMEOUT"]
 
         if self.crawler.spider.handle_javascript:
             request.meta["playwright"] = True
