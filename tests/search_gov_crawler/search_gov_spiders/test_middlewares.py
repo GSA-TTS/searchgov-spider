@@ -380,7 +380,9 @@ def test_sitemap_request_middleware_limits(sitemap_url):
         settings_dict={"SITEMAP_DOWNLOAD_MAXSIZE": 35 * 1024 * 1024, "SITEMAP_DOWNLOAD_TIMEOUT": 45},
     )
     test_crawler.spider = SitemapSpider.from_crawler(
-        crawler=test_crawler, name="test_sitemap", handle_javascript=False
+        crawler=test_crawler,
+        name="test_sitemap",
+        handle_javascript=False,
     )
     middleware = SearchGovSitemapRequestMiddleware.from_crawler(test_crawler)
     sitemap_request = Request(sitemap_url, callback=test_crawler.spider._parse_sitemap)
