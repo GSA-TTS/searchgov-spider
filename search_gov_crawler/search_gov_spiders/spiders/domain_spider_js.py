@@ -8,6 +8,7 @@ from scrapy.http.response import Response
 from scrapy.linkextractors import LinkExtractor
 from scrapy.settings import BaseSettings
 from scrapy.spiders.crawl import CrawlSpider, Rule
+from scrapy_playwright.page import PageMethod
 
 import search_gov_crawler.search_gov_spiders.helpers.domain_spider as helpers
 from search_gov_crawler.config.settings import SearchgovSettings
@@ -20,6 +21,8 @@ from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 from search_gov_crawler.search_gov_spiders.spiders import SpiderStartedBy
 
 warnings.filterwarnings("ignore", category=ScrapyDeprecationWarning, module="scrapy_redis")
+
+RENDER_WAIT_MILLISECONDS = 5000
 
 
 def should_abort_request(request):
@@ -137,8 +140,15 @@ class DomainSpiderJs(CrawlSpider):
     async def start(self) -> AsyncIterator[Request]:
         """Enable Playwright for the initial URLs as well as followed links."""
         async for request in super().start():
-            request.meta["playwright"] = True
+            self._configure_playwright_request(request)
             yield request
+
+    @staticmethod
+    def _configure_playwright_request(request: Request) -> None:
+        request.meta["playwright"] = True
+        request.meta["playwright_page_methods"] = [
+            PageMethod("wait_for_timeout", RENDER_WAIT_MILLISECONDS),
+        ]
 
     @classmethod
     def from_crawler(cls, crawler: Crawler, *args, depth_limit: int | None = None, **kwargs) -> "DomainSpiderJs":
@@ -205,7 +215,7 @@ class DomainSpiderJs(CrawlSpider):
         set meta tags for playwright to run
         """
 
-        request.meta["playwright"] = True
+        self._configure_playwright_request(request)
         if response.request:
             request.meta["source_url"] = response.request.url
 
