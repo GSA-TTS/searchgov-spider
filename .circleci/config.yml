@@ -3,7 +3,7 @@ version: 2.1
 jobs:
   python-lint-and-test:
     docker:
-      - image: cimg/python:3.12.1 # should match `.python-version` file
+      - image: cimg/python:3.12.1@sha256:f0fcca28a92ab27345aef1adb1da1a3a18a7ef2d93dd08802674662eb46ebb2b # should match `.python-version` file
     steps:
       - checkout
       - run:
@@ -58,7 +58,7 @@ jobs:
 
   jsonnet-check-domain-configs:
     docker:
-      - image: cimg/go:1.23
+      - image: cimg/go:1.23@sha256:49588f32f7beb6eb4d363d22f7f41f1e54e8ac321a0990756c654161266f8187
     environment:
       DOMAINS_PATH: search_gov_crawler/domains
     steps:
@@ -79,8 +79,31 @@ jobs:
             git diff ${DOMAINS_PATH} | tee git_diff_output
             if [ -s git_diff_output ]; then exit 1; else exit 0; fi
 
+  checkov-scan:
+    docker:
+      - image: bridgecrew/checkov:3.4.15@sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Run Checkov scan
+          command: |
+            mkdir -p /tmp/checkov
+            checkov -d . \
+              --framework circleci_pipelines secrets \
+              --enable-secret-scan-all-files \
+              --skip-download \
+              --compact \
+              -o cli -o junitxml \
+              --output-file-path console,/tmp/checkov/checkov.xml
+      - store_test_results:
+          path: /tmp/checkov
+
 workflows:
   lint-and-test:
     jobs:
       - python-lint-and-test
       - jsonnet-check-domain-configs
+  security-checks:
+    jobs:
+      - checkov-scan
