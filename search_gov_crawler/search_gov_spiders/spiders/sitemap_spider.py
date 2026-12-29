@@ -13,7 +13,7 @@ from search_gov_crawler.search_gov_spiders.helpers.common import (
     split_optional_str_or_sequence,
 )
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
-from search_gov_crawler.search_gov_spiders.spiders import SITEMAP_LOCATIONS, SpiderStartedBy
+from search_gov_crawler.search_gov_spiders.spiders import SITEMAP_LOCATIONS, SpiderStartedBy, get_crawl_name
 
 
 class SearchgovSitemapSpider(SitemapSpider):
@@ -103,7 +103,7 @@ class SearchgovSitemapSpider(SitemapSpider):
         if content_type := helpers.get_simple_content_type(response=response, output_target=self.output_target):
             yield SearchGovSpidersItem(
                 content_type=content_type,
-                creator=self.started_by,
+                creator=get_crawl_name(self.name, self.started_by),
                 crawl_depth=1,
                 download_milliseconds=helpers.get_download_milliseconds(response=response),
                 output_target=self.output_target,
