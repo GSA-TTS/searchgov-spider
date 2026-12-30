@@ -305,5 +305,8 @@ class SearchGovSitemapRequestMiddleware(BaseSpiderMiddleware):
 
     def process_request(self, request: Request) -> None:
         """Set meta to enable javascript"""
-        if self.crawler.spider.handle_javascript:
+        spider = self.crawler.spider
+        is_sitemap_request = getattr(request.callback, "__name__", None) == "_parse_sitemap"
+        if spider.handle_javascript and not is_sitemap_request:
+            # Keep sitemap XML raw; Chromium turns it into XML-viewer HTML.
             configure_playwright_request(request, self.crawler.settings)

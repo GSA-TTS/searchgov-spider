@@ -365,11 +365,20 @@ def test_searchgov_sitemap_request_middleware(test_crawler, handle_javascript):
     test_crawler.spider = Spider.from_crawler(
         crawler=test_crawler, name="test_spider", handle_javascript=handle_javascript
     )
+
+    def _parse_sitemap(_response):
+        return None
+
     mw = SearchGovSitemapRequestMiddleware.from_crawler(test_crawler)
-    request = Request("https://example.com")
-    mw.process_request(request)
-    assert bool(request.meta.get("playwright")) is handle_javascript
+    sitemap_request = Request("https://example.com/sitemap.xml", callback=_parse_sitemap)
+    page_request = Request("https://example.com/page", callback=test_crawler.spider.parse)
+
+    mw.process_request(sitemap_request)
+    mw.process_request(page_request)
+
+    assert not sitemap_request.meta.get("playwright")
+    assert bool(page_request.meta.get("playwright")) is handle_javascript
     if handle_javascript:
-        page_method = request.meta["playwright_page_methods"][0]
+        page_method = page_request.meta["playwright_page_methods"][0]
         assert page_method.method == "wait_for_timeout"
         assert page_method.args == (2500,)
