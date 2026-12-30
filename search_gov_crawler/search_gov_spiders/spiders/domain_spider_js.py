@@ -16,6 +16,7 @@ from search_gov_crawler.search_gov_spiders.helpers.common import (
     StrOrSequence,
     split_optional_str_or_sequence,
 )
+from search_gov_crawler.search_gov_spiders.helpers.domain_spider import configure_playwright_request
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 from search_gov_crawler.search_gov_spiders.spiders import SpiderStartedBy
 
@@ -137,7 +138,7 @@ class DomainSpiderJs(CrawlSpider):
     async def start(self) -> AsyncIterator[Request]:
         """Enable Playwright for the initial URLs as well as followed links."""
         async for request in super().start():
-            request.meta["playwright"] = True
+            configure_playwright_request(request, self.settings)
             yield request
 
     @classmethod
@@ -205,7 +206,7 @@ class DomainSpiderJs(CrawlSpider):
         set meta tags for playwright to run
         """
 
-        request.meta["playwright"] = True
+        configure_playwright_request(request, self.settings)
         if response.request:
             request.meta["source_url"] = response.request.url
 

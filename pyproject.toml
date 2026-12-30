@@ -35,6 +35,7 @@ filterwarnings = [
 ignore = ["SCP13"]
 known-settings = [
     "JSON_LOGGING_ENABLED",
+    "JS_RENDER_WAIT_MILLISECONDS",
     "SCHEDULER_DUPEFILTER_KEY",
     "SITEMAP_DOWNLOAD_MAXSIZE",
     "SITEMAP_DOWNLOAD_TIMEOUT",

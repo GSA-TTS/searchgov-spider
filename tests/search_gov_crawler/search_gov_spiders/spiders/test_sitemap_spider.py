@@ -128,6 +128,7 @@ PROJECT_SETTINGS_TEST_CASES = [
     ("CONCURRENT_REQUESTS", 1),
     ("CONCURRENT_REQUESTS_PER_DOMAIN", 1),
     ("DOWNLOAD_DELAY", 1),
+    ("JS_RENDER_WAIT_MILLISECONDS", 5000),
     ("ROBOTSTXT_OBEY", True),
     ("SCHEDULER_PRIORITY_QUEUE", "scrapy.pqueues.DownloaderAwarePriorityQueue"),
     ("DUPEFILTER_CLASS", "search_gov_spiders.job_state.dupefilter.SearchGovSpiderRedisDupeFilter"),

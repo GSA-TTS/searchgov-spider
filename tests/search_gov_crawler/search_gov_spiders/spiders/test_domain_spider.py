@@ -28,9 +28,11 @@ def domain_spider(monkeypatch, spider_kwargs) -> DomainSpider:
 
 
 @pytest.fixture
-def domain_spider_js(monkeypatch, spider_kwargs) -> DomainSpiderJs:
+def domain_spider_js(monkeypatch, spider_kwargs, project_settings) -> DomainSpiderJs:
     monkeypatch.setattr(helpers, "get_domain_visits", lambda _: {})
-    return DomainSpiderJs(**spider_kwargs)
+    spider = DomainSpiderJs(**spider_kwargs)
+    spider.settings = project_settings
+    return spider
 
 
 @pytest.fixture
@@ -229,6 +231,10 @@ def test_update_request_meta(request, spider_fixture, sample_request, meta_key, 
     )
 
     assert updated_request.meta[meta_key] == meta_value
+    if spider_fixture == "domain_spider_js":
+        page_method = updated_request.meta["playwright_page_methods"][0]
+        assert page_method.method == "wait_for_timeout"
+        assert page_method.args == (5000,)
 
 
 @pytest.mark.asyncio
@@ -238,6 +244,9 @@ async def test_domain_spider_js_start_requests_enable_playwright(domain_spider_j
     assert [request.url for request in requests] == ["http://example.com/"]
     assert requests[0].dont_filter
     assert requests[0].meta["playwright"] is True
+    page_method = requests[0].meta["playwright_page_methods"][0]
+    assert page_method.method == "wait_for_timeout"
+    assert page_method.args == (5000,)
 
 
 @pytest.mark.parametrize("spider_fixture", ["domain_spider", "domain_spider_js"])
