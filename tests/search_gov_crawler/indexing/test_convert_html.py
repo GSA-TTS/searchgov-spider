@@ -196,3 +196,9 @@ def test_convert_txt_uses_filename_title_and_truncated_description(create_item_w
     assert result["mime_type"] == "text/plain"
     assert result["basename"] == "annual-report"
     assert result["extension"] == "txt"
+
+
+def test_convert_txt_returns_empty_dict_for_empty_response(create_item_with_content):
+    item = create_item_with_content(content="", url="https://example.com/empty.txt")
+
+    assert transform.convert_txt(item=item) == {}
