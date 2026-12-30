@@ -5,6 +5,7 @@ from scrapy import Request, Spider
 from scrapy.exceptions import IgnoreRequest
 from scrapy.http.response import Response
 from scrapy.settings import Settings
+from scrapy.spiders import SitemapSpider
 from scrapy.utils.reactor import install_reactor
 from scrapy.utils.test import get_crawler
 
@@ -382,3 +383,33 @@ def test_searchgov_sitemap_request_middleware(test_crawler, handle_javascript):
         page_method = page_request.meta["playwright_page_methods"][0]
         assert page_method.method == "wait_for_timeout"
         assert page_method.args == (2500,)
+    request = Request("https://example.com")
+    mw.process_request(request)
+    assert bool(request.meta.get("playwright")) is handle_javascript
+
+
+@pytest.mark.parametrize(
+    "sitemap_url",
+    ["https://www.example.gov/sitemap.xml", "https://www.example.gov/sitemap.aspx"],
+)
+def test_sitemap_request_middleware_limits(sitemap_url):
+    test_crawler = get_crawler(
+        Spider,
+        settings_dict={"SITEMAP_DOWNLOAD_MAXSIZE": 35 * 1024 * 1024, "SITEMAP_DOWNLOAD_TIMEOUT": 45},
+    )
+    test_crawler.spider = SitemapSpider.from_crawler(
+        crawler=test_crawler,
+        name="test_sitemap",
+        handle_javascript=False,
+    )
+    middleware = SearchGovSitemapRequestMiddleware.from_crawler(test_crawler)
+    sitemap_request = Request(sitemap_url, callback=test_crawler.spider._parse_sitemap)
+    page_request = Request("https://www.example.gov/page", callback=test_crawler.spider.parse)
+
+    middleware.process_request(sitemap_request)
+    middleware.process_request(page_request)
+
+    assert sitemap_request.meta["download_maxsize"] == 35 * 1024 * 1024
+    assert sitemap_request.meta["download_timeout"] == 45
+    assert "download_maxsize" not in page_request.meta
+    assert "download_timeout" not in page_request.meta

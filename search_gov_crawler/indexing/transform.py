@@ -101,6 +101,61 @@ def convert_html(item: SearchGovSpidersItem) -> dict:
     }
 
 
+def convert_txt(item: SearchGovSpidersItem) -> dict:
+    """Convert a .txt response into an HTML-compatible index document.
+
+    Decode and sanitize the response text, use the filename without its extension
+    as the title, the first 200 characters as the description, and the full text
+    as content. Use the response language when available, otherwise detect it;
+    text files have no embedded tags, dates, or thumbnail metadata.
+    """
+    main_content = encoding.decode_http_response(response_bytes=item.get("response_bytes", None))
+    if not main_content:
+        return {}
+
+    basename, extension, filename = helpers.get_base_extension(item.get("url", None))
+    title = helpers.get_title_from_filename(filename)
+
+    sanitized_content = content.sanitize_text(main_content)
+    description = content.sanitize_text(main_content[:200])
+
+    time_now_str = helpers.current_utc_iso()
+    url = item.get("url", None)
+    language = item.get("response_language", None) or helpers.detect_lang(main_content)
+    language = language[:2] if language else None
+    valid_language = f"_{language}" if language in helpers.ALLOWED_LANGUAGE_CODE else ""
+
+    return {
+        "audience": None,
+        "changed": None,
+        "click_count": None,
+        "content_type": "article",
+        "created_at": time_now_str,
+        "created": None,
+        "id": helpers.generate_url_sha256(url),
+        "thumbnail_url": None,
+        "language": language,
+        "mime_type": "text/plain",
+        "path": url,
+        "promote": None,
+        "searchgov_custom1": None,
+        "searchgov_custom2": None,
+        "searchgov_custom3": None,
+        "tags": None,
+        "updated_at": time_now_str,
+        "updated": None,
+        f"title{valid_language}": title,
+        f"description{valid_language}": description,
+        f"content{valid_language}": sanitized_content,
+        "basename": basename,
+        "extension": extension or None,
+        "url_path": helpers.get_url_path(url),
+        "domain_name": helpers.get_domain_name(url),
+        "dap_domain_visits_count": None,
+        "metadata": set_metadata_fields(item),
+    }
+
+
 def add_title_and_filename(original_value: str, title: str, filename: str) -> str:
     """
     Adds PDF's title and file name to the provided value. Used mainly to improve index and relevance.
