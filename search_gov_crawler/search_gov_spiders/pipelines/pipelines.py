@@ -13,7 +13,7 @@ from scrapy.exceptions import DropItem
 
 from search_gov_crawler.indexing.helpers import update_dap_visits_to_document
 from search_gov_crawler.indexing.opensearch import SearchGovOpensearch
-from search_gov_crawler.indexing.transform import convert_html, convert_pdf
+from search_gov_crawler.indexing.transform import convert_html, convert_pdf, convert_txt
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 
 
@@ -92,6 +92,8 @@ class SearchGovSpidersPipeline:
             match item.get("content_type", None):
                 case "text/html":
                     doc = convert_html(item=item)
+                case "text/plain":
+                    doc = convert_txt(item=item)
                 case "application/pdf":
                     doc = convert_pdf(item=item)
                 case _:

@@ -303,6 +303,13 @@ class SearchGovSitemapRequestMiddleware(BaseSpiderMiddleware):
     """
 
     def process_request(self, request: Request) -> None:
-        """Set meta to enable javascript"""
+        """Set request metadata for sitemap downloads and optional javascript rendering."""
+        # SitemapSpider marks requests that fetch sitemap documents with its parser
+        # callback. Apply larger size and timeout limits to those only; requests for
+        # pages listed inside a sitemap keep the common download settings.
+        if getattr(request.callback, "__name__", None) == "_parse_sitemap":
+            request.meta["download_maxsize"] = self.crawler.settings["SITEMAP_DOWNLOAD_MAXSIZE"]
+            request.meta["download_timeout"] = self.crawler.settings["SITEMAP_DOWNLOAD_TIMEOUT"]
+
         if self.crawler.spider.handle_javascript:
             request.meta["playwright"] = True

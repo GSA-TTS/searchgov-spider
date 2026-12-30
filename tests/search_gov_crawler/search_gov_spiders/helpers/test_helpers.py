@@ -15,6 +15,7 @@ from search_gov_crawler.search_gov_spiders.spiders.domain_spider_js import shoul
         ("text/html", "csv", "text/html"),
         ("text/html;extra/whatever", "csv", "text/html"),
         ("text/html;extra/whatever", "opensearch", "text/html"),
+        ("text/plain; charset=utf-8", "opensearch", "text/plain"),
         ("application/msword", "opensearch", None),
     ],
 )

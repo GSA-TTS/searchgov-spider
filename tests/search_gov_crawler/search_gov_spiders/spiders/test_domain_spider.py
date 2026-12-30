@@ -45,6 +45,8 @@ def sample_request() -> Request:
         ("domain_spider_js", "text/html"),
         ("domain_spider", "text/html;utf-8"),
         ("domain_spider_js", "text/html;utf-8"),
+        ("domain_spider", "text/plain"),
+        ("domain_spider_js", "text/plain"),
     ],
 )
 def test_valid_content(request, spider_fixture, sample_request, content_type):

@@ -126,6 +126,7 @@ def test_spiders_pipeline_process_opensearch_item_no_response_bytes(spiders_pipe
     ("content_type", "convert_function", "valid_content_type"),
     [
         ("text/html", "convert_html", True),
+        ("text/plain", "convert_txt", True),
         ("application/pdf", "convert_pdf", True),
         ("application/xml", "convert_html", False),
     ],
