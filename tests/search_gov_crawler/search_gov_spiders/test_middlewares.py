@@ -4,6 +4,7 @@ import pytest
 from scrapy import Request, Spider
 from scrapy.exceptions import IgnoreRequest
 from scrapy.http.response import Response
+from scrapy.settings import Settings
 from scrapy.utils.reactor import install_reactor
 from scrapy.utils.test import get_crawler
 
@@ -360,6 +361,7 @@ def test_freshness_spider_downloader_middleware(caplog, test_crawler):
 
 @pytest.mark.parametrize("handle_javascript", [True, False])
 def test_searchgov_sitemap_request_middleware(test_crawler, handle_javascript):
+    test_crawler.settings = Settings({"JS_RENDER_WAIT_MILLISECONDS": 2500})
     test_crawler.spider = Spider.from_crawler(
         crawler=test_crawler, name="test_spider", handle_javascript=handle_javascript
     )
@@ -367,3 +369,7 @@ def test_searchgov_sitemap_request_middleware(test_crawler, handle_javascript):
     request = Request("https://example.com")
     mw.process_request(request)
     assert bool(request.meta.get("playwright")) is handle_javascript
+    if handle_javascript:
+        page_method = request.meta["playwright_page_methods"][0]
+        assert page_method.method == "wait_for_timeout"
+        assert page_method.args == (2500,)

@@ -28,9 +28,11 @@ def domain_spider(monkeypatch, spider_kwargs) -> DomainSpider:
 
 
 @pytest.fixture
-def domain_spider_js(monkeypatch, spider_kwargs) -> DomainSpiderJs:
+def domain_spider_js(monkeypatch, spider_kwargs, project_settings) -> DomainSpiderJs:
     monkeypatch.setattr(helpers, "get_domain_visits", lambda _: {})
-    return DomainSpiderJs(**spider_kwargs)
+    spider = DomainSpiderJs(**spider_kwargs)
+    spider.settings = project_settings
+    return spider
 
 
 @pytest.fixture

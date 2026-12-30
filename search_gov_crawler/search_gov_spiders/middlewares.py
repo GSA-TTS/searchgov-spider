@@ -17,6 +17,7 @@ from scrapy.http import Request, Response
 from scrapy.spidermiddlewares.base import BaseSpiderMiddleware
 from scrapy.spiders import Spider
 
+from search_gov_crawler.search_gov_spiders.helpers.domain_spider import configure_playwright_request
 from search_gov_crawler.search_gov_spiders.items import SearchGovSpidersItem
 
 
@@ -305,4 +306,4 @@ class SearchGovSitemapRequestMiddleware(BaseSpiderMiddleware):
     def process_request(self, request: Request) -> None:
         """Set meta to enable javascript"""
         if self.crawler.spider.handle_javascript:
-            request.meta["playwright"] = True
+            configure_playwright_request(request, self.crawler.settings)

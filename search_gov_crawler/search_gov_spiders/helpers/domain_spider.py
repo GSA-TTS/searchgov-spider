@@ -4,8 +4,11 @@ import re
 from pathlib import Path
 from typing import Any
 
-from playwright.async_api import Request
+from playwright.async_api import Request as PlaywrightRequest
+from scrapy.http import Request as ScrapyRequest
 from scrapy.http.response import Response
+from scrapy.settings import BaseSettings
+from scrapy_playwright.page import PageMethod
 
 from search_gov_crawler.dap.datastore import get_avg_daily_visits_by_domain
 from search_gov_crawler.dap.transform import normalize_domain_for_dap_lookup
@@ -248,7 +251,16 @@ def get_domain_visits(spider: SearchGovDomainSpider, domain_attr: str = "allowed
     return domain_visits
 
 
-def should_abort_playwright_request(request: Request):
+def should_abort_playwright_request(request: PlaywrightRequest):
     """Helper function to tell playwright if it should process requests based on resource type"""
 
     return request.resource_type in FILTER_EXTENSIONS
+
+
+def configure_playwright_request(request: ScrapyRequest, settings: BaseSettings) -> None:
+    """Enable Playwright and configure the JavaScript render wait for a request."""
+
+    request.meta["playwright"] = True
+    request.meta["playwright_page_methods"] = [
+        PageMethod("wait_for_timeout", settings.getint("JS_RENDER_WAIT_MILLISECONDS")),
+    ]
