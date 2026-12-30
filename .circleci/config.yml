@@ -58,7 +58,7 @@ jobs:
 
   jsonnet-check-domain-configs:
     docker:
-      - image: cimg/go:1.23@sha256:49588f32f7beb6eb4d363d22f7f41f1e54e8ac321a0990756c654161266f8187
+      - image: cimg/go:1.27@sha256:567eb7c44040a809b7e9bea832d147ae89c15d864ea8ef17584a6258a2084890
     environment:
       DOMAINS_PATH: search_gov_crawler/domains
     steps:
