@@ -278,8 +278,7 @@ def test_get_check_interval(mocker, make_mock_crawl_config):
     monitor = SitemapMonitor([rec1, rec2])
     monitor.setup()
 
-    assert monitor._get_check_interval("https://ex.com/sitemap.xml") == 12 * 3600
-    assert monitor._get_check_interval("https://default.com/sitemap.xml") == 48 * 3600
+    assert monitor._get_check_interval() == 48 * 3600
 
 
 @freeze_time("2026-01-02 01:23:34", tz_offset=0)

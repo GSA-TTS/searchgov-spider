@@ -1,0 +1,58 @@
+// This file contains unit tests for domain_config.libsonnet
+local DomainConfig = import '../../search_gov_crawler/domains/crawl_sites/domain_config.libsonnet';
+
+{
+  local testName = 'Domain Config Basic',
+  local result = DomainConfig(allowed_domains='www.example.gov',
+                              starting_urls='https://www.example.gov/',
+                              schedule='00 06 * * TUE',
+                              output_target='opensearch'),
+  assert result == {
+    allowed_domains: 'www.example.gov',
+    allowed_domains_strict: true,
+    allow_query_string: false,
+    starting_urls: 'https://www.example.gov/',
+    schedule: '00 06 * * TUE',
+    output_target: 'opensearch',
+    handle_javascript: false,
+    depth_limit: 8,
+    allow_paths: null,
+    deny_paths: null,
+    sitemap_domains: 'www.example.gov',
+    sitemap_schedule: '00 06 * * SAT',
+    sitemap_urls: null,
+    lower_environments: [],
+  } : 'Test: "' + testName + '" Failed! \nActual result: ' + std.manifestJsonEx(result, ''),
+}
+
+{
+  local testName = 'Domain Config Full',
+  local result = DomainConfig(allowed_domains='www.example.gov',
+                              allowed_domains_strict=false,
+                              starting_urls='https://www.example.gov/',
+                              schedule='00 06 * * TUE',
+                              output_target='opensearch',
+                              allow_paths=['/allowed/'],
+                              deny_paths=['/denied/'],
+                              sitemap_schedule='23 12 * * FRI',
+                              sitemap_urls=['https://www.example.gov/sitemap.xml'],
+                              depth_limit=5,
+                              options=['allow_query_string', 'handle_javascript'],
+                              lower_environments=['dev']),
+  assert result == {
+    allowed_domains: 'www.example.gov',
+    allowed_domains_strict: false,
+    allow_query_string: true,
+    starting_urls: 'https://www.example.gov/',
+    schedule: '00 06 * * TUE',
+    output_target: 'opensearch',
+    handle_javascript: true,
+    depth_limit: 5,
+    allow_paths: ['/allowed/'],
+    deny_paths: ['/denied/'],
+    sitemap_domains: 'www.example.gov',
+    sitemap_schedule: '23 12 * * FRI',
+    sitemap_urls: ['https://www.example.gov/sitemap.xml'],
+    lower_environments: ['dev'],
+  } : 'Test: "' + testName + '" Failed! \nActual result: ' + std.manifestJsonEx(result, ''),
+}

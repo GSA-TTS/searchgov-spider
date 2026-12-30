@@ -129,9 +129,6 @@ class SitemapMonitor:
         records_to_process = [r for r in self.records if r.depth_limit >= 8]  # noqa: PLR2004
 
         for record in records_to_process:
-            # Set check interval, defaulting to 48 hours (in seconds)
-            record.check_sitemap_hours = (record.check_sitemap_hours or 48) * 3600
-
             # Find or validate sitemaps for the current record
             valid_sitemaps_for_record = self._process_record_sitemaps(record, sitemap_finder)
             record.sitemap_urls = valid_sitemaps_for_record
@@ -289,10 +286,9 @@ class SitemapMonitor:
 
         return new_urls, total_count
 
-    def _get_check_interval(self, url: str) -> int:
-        """Get the check interval for a specific sitemap URL."""
-        record = self.records_map.get(url)
-        return getattr(record, "check_sitemap_hours", 24 * 3600)
+    def _get_check_interval(self) -> int:
+        """Get the default check interval"""
+        return 48 * 3600
 
     def run(self) -> None:
         """Run the sitemap monitor continuously."""
@@ -301,7 +297,7 @@ class SitemapMonitor:
 
         check_queue: list[tuple[float, str]] = []
         for sitemap_url in self.all_sitemap_urls:
-            interval = f"{self._get_check_interval(sitemap_url) / 3600:.1f}h"
+            interval = f"{self._get_check_interval() / 3600:.1f}h"
             log.info("Check interval for : %s, %s", sitemap_url, interval)
             heapq.heappush(check_queue, (self.next_check_times[sitemap_url], sitemap_url))
 
@@ -357,7 +353,7 @@ class SitemapMonitor:
 
                 log.info("Total URLs in sitemap: %s", total_count)
 
-                check_interval = self._get_check_interval(sitemap_url)
+                check_interval = self._get_check_interval()
                 self.next_check_times[sitemap_url] = time.time() + check_interval
                 next_check_str = datetime.fromtimestamp(self.next_check_times[sitemap_url], tz=UTC).strftime(
                     "%Y-%m-%d %H:%M:%S",

@@ -22,6 +22,10 @@ class SpiderStartedBy(StrEnum):
     SCHEDULED = "scheduled_spider"
     SITEMAP_DELTA = "sitemap_delta_spider"
 
+    def with_spider_name(self, name: str) -> str:
+        """Add spider name to the end of the enum value"""
+        return f"{self.value} - {name}"
+
 
 # used for the sitemap spider, moved here for readabiliy
 SITEMAP_LOCATIONS: tuple = (

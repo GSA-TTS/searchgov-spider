@@ -1,6 +1,7 @@
 import json
 import sys
 from collections import defaultdict
+from copy import deepcopy
 from pathlib import Path
 
 
@@ -40,15 +41,19 @@ def transform_schedule(raw_schedule: dict) -> defaultdict:
 
     transformed_schedule = defaultdict(list)
     for entry in raw_schedule:
-        schedule = entry["schedule"]
-        schedule_time, _, schedule_day, *_ = schedule.split("*")
-        day = expand_day_name(schedule_day)
-        entry["time"] = clean_schedule_time(schedule_time)
-        transformed_schedule[day].append(entry)
+        for schedule_field in ("schedule", "sitemap_schedule"):
+            spider_entry = deepcopy(entry)
+            schedule = spider_entry[schedule_field]
+            if schedule:
+                schedule_time, _, schedule_day, *_ = schedule.split("*")
+                day = expand_day_name(schedule_day)
+                spider_entry["time"] = clean_schedule_time(schedule_time)
+                spider_entry["spider"] = "sitemap" if schedule_field == "sitemap_schedule" else "domain"
+                transformed_schedule[day].append(spider_entry)
 
     # Sort the schedule by time
-    for day, entries in transformed_schedule.items():
-        transformed_schedule[day] = sorted(entries, key=lambda x: x["time"])
+    for day_spider, entries in transformed_schedule.items():
+        transformed_schedule[day_spider] = sorted(entries, key=lambda x: x["time"])
 
     return transformed_schedule
 
@@ -62,18 +67,33 @@ def create_markdown_tables(transformed_schedule: dict) -> str:
         entries = transformed_schedule[day]
         if entries:
             md_tables += f"\n\n## {day} ({len(entries)})\n|"
-            md_tables += "Name|Time (UTC)|Allowed Domains|Strict|JS|Depth|Allow Paths|Deny Paths|\n"
-            md_tables += "|---|---|---|---|---|---|---|---|\n"
+            md_tables += "Name|Spider|Time (UTC)|Domains|Strict|URLs|JS|Depth|Allow Paths|Deny Paths|\n"
+            md_tables += "|---|---|---|---|---|---|---|---|---|---|\n"
             for entry in entries:
                 name = entry["name"]
+                spider = entry["spider"]
                 schedule = entry["time"]
-                allowed_domains = entry["allowed_domains"]
-                strict = "Y" if entry["allowed_domains_strict"] else "N"
                 js = "Y" if entry["handle_javascript"] else "N"
-                depth = entry["depth_limit"]
-                allow_paths = ",".join(entry["allow_paths"]) if entry["allow_paths"] else ""
-                deny_paths = ",".join(entry["deny_paths"]) if entry["deny_paths"] else ""
-                row = f"|{name}|{schedule}|{allowed_domains}|{strict}|{js}|{depth}|{allow_paths}|{deny_paths}|\n"
+
+                if spider == "sitemap":
+                    domains = entry["sitemap_domains"]
+                    urls = entry.get("sitemap_urls", "")
+                    strict = ""
+                    depth = ""
+                    allow_paths = ""
+                    deny_paths = ""
+
+                else:
+                    domains = entry["allowed_domains"]
+                    urls = entry["starting_urls"]
+                    strict = "Y" if entry["allowed_domains_strict"] else "N"
+                    depth = entry["depth_limit"]
+                    allow_paths = ",".join(entry["allow_paths"]) if entry["allow_paths"] else ""
+                    deny_paths = ",".join(entry["deny_paths"]) if entry["deny_paths"] else ""
+
+                row = (
+                    f"|{name}|{spider}|{schedule}|{domains}|{strict}|{urls}|{js}|{depth}|{allow_paths}|{deny_paths}|\n"
+                )
                 md_tables += row
 
     return md_tables
