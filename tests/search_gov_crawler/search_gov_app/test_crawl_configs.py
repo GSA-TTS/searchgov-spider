@@ -259,7 +259,7 @@ def test_invalid_crawl_configs_duplicate_sitemap_domains_scheduled(base_crawl_co
         )
 
 
-def test_invalid_craw_sites_cron_expression(base_crawl_config_args):
+def test_invalid_crawl_sites_cron_expression(base_crawl_config_args):
     invalid_schedule_crawl_config_args = {"schedule": "I AM NOT A CRON EXPRESSION"} | base_crawl_config_args
 
     with pytest.raises(
@@ -267,6 +267,19 @@ def test_invalid_craw_sites_cron_expression(base_crawl_config_args):
         match="Invalid cron expression in schedule value: I AM NOT A CRON EXPRESSION",
     ):
         CrawlConfig(**invalid_schedule_crawl_config_args)
+
+
+def test_matching_crawl_sites_schedules(base_crawl_config_args):
+    matching_schedules_crawl_config_args = {
+        "schedule": "12 12 * * MON",
+        "sitemap_schedule": "12 12 * * MON",
+    } | base_crawl_config_args
+
+    with pytest.raises(
+        CrawlConfigValidationError,
+        match=re.escape("Values for schedule (12 12 * * MON) and sitemap_schedule (12 12 * * MON) cannot match!"),
+    ):
+        CrawlConfig(**matching_schedules_crawl_config_args)
 
 
 @pytest.mark.parametrize(

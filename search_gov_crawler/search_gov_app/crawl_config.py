@@ -125,6 +125,11 @@ class CrawlConfig:
                     msg = f"Invalid cron expression in {field_name} value: {field_value}"
                     raise CrawlConfigValidationError(msg) from err
 
+        # validate schedules are not the same
+        if self.schedule and self.sitemap_schedule and self.schedule == self.sitemap_schedule:
+            msg = f"Values for schedule ({self.schedule}) and sitemap_schedule ({self.sitemap_schedule}) cannot match!"
+            raise CrawlConfigValidationError(msg)
+
         # validate allowed_domains and sitemap_domains only contains letters and periods
         for field_name in ("allowed_domains", "sitemap_domains"):
             domains = getattr(self, field_name).split(",")
