@@ -249,7 +249,7 @@ def test_extension_domain_spider_opened(caplog, project_settings, sitemap_url, s
         extension.spider_opened(spider)
 
     assert (
-        "Starting spider domain_spider (spider_id testtesttest) with following args: "
+        "Starting manual-domain_spider.py (spider_id testtesttest) with following args: "
         f"allowed_domains=domain 1,domain 2 allowed_domains_strict=None start_urls={start_urls} "
         f"output_target=csv depth_limit=3 allow_paths=path2 deny_paths=path1 sitemap_url={sitemap_url}"
     ) in caplog.messages
@@ -268,7 +268,7 @@ def test_extension_freshness_spider_opened(caplog, project_settings):
     with caplog.at_level(logging.INFO):
         extension.spider_opened(spider)
         assert (
-            "Starting spider freshness_spider with following args: freshness_index=test-index "
+            "Starting manual-freshness_spider.py with following args: freshness_index=test-index "
             "query={'query':{'match_all': {}}} max_results=100"
         ) in caplog.messages
 
@@ -287,9 +287,19 @@ def test_extension_sitemap_spider_opened(caplog, project_settings):
     with caplog.at_level(logging.INFO):
         extension.spider_opened(spider)
         assert (
-            "Starting spider sitemap_spider with following args: sitemap_domains=www.example.gov output_target=csv "
+            "Starting manual-sitemap_spider.py with following args: sitemap_domains=www.example.gov output_target=csv "
             "handle_javascript=False sitemap_urls="
         ) in caplog.messages
+
+
+def test_extension_scheduled_spider_opened(caplog, project_settings):
+    spider = Spider(name="domain_spider", started_by="scheduled_spider", settings=project_settings)
+    extension = JsonLogging(log_level=logging.INFO)
+
+    with caplog.at_level(logging.INFO):
+        extension.spider_opened(spider)
+
+    assert any(message.startswith("Starting scheduled-domain_spider.py") for message in caplog.messages)
 
 
 def test_extension_spider_opened(caplog, project_settings):
@@ -298,7 +308,7 @@ def test_extension_spider_opened(caplog, project_settings):
 
     with caplog.at_level(logging.INFO):
         extension.spider_opened(spider)
-        assert "Starting spider test_spider" in caplog.messages
+        assert "Starting manual-test_spider.py" in caplog.messages
 
 
 def test_extension_spider_closed(project_settings):

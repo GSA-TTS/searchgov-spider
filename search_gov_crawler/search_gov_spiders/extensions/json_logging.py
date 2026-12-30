@@ -7,6 +7,8 @@ from scrapy.crawler import Crawler
 from scrapy.exceptions import NotConfigured
 from scrapy.signals import spider_opened
 
+from search_gov_crawler.search_gov_spiders.spiders import get_crawl_name
+
 LOG_FMT = "%(asctime)%(name)%(levelname)%(message)"
 SITEMAP_START_URLS = "Generated from Sitemap"
 
@@ -147,14 +149,16 @@ class JsonLogging:
         """
 
         self._add_json_handlers()
+        crawl_name = get_crawl_name(spider.name, getattr(spider, "started_by", None))
+
         if spider.name in ("domain_spider", "domain_spider_js"):
             spider.logger.info(
                 (
-                    "Starting spider %s (spider_id %s) with following args: "
+                    "Starting %s (spider_id %s) with following args: "
                     "allowed_domains=%s allowed_domains_strict=%s start_urls=%s "
                     "output_target=%s depth_limit=%s allow_paths=%s deny_paths=%s sitemap_url=%s"
                 ),
-                spider.name,
+                crawl_name,
                 getattr(spider, "spider_id", None),
                 ",".join(getattr(spider, "allowed_domains", [])),
                 getattr(spider, "allowed_domains_strict", None),
@@ -167,8 +171,8 @@ class JsonLogging:
             )
         elif spider.name == "freshness_spider":
             spider.logger.info(
-                "Starting spider %s with following args: freshness_index=%s query=%s max_results=%s",
-                spider.name,
+                "Starting %s with following args: freshness_index=%s query=%s max_results=%s",
+                crawl_name,
                 getattr(spider, "freshness_index", None),
                 getattr(spider, "query", None),
                 getattr(spider, "max_results", None),
@@ -176,14 +180,14 @@ class JsonLogging:
         elif spider.name == "sitemap_spider":
             spider.logger.info(
                 (
-                    "Starting spider %s with following args: sitemap_domains=%s output_target=%s "
+                    "Starting %s with following args: sitemap_domains=%s output_target=%s "
                     "handle_javascript=%s sitemap_urls=%s"
                 ),
-                spider.name,
+                crawl_name,
                 ",".join(getattr(spider, "sitemap_domains", [])),
                 getattr(spider, "output_target", None),
                 getattr(spider, "handle_javascript", None),
                 ",".join(getattr(spider, "_sitemap_urls", [])),
             )
         else:
-            spider.logger.info("Starting spider %s", spider.name)
+            spider.logger.info("Starting %s", crawl_name)

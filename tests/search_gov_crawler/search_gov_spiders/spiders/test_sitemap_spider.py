@@ -76,7 +76,7 @@ def test_sitemap_spider_parse(mocker, base_sitemap_spider):
     assert isinstance(item, SearchGovSpidersItem)
     assert dict(item) == {
         "content_type": "text/html",
-        "creator": "manual_run",
+        "creator": "manual-sitemap_spider.py",
         "crawl_depth": 1,
         "download_milliseconds": 100,
         "output_target": "opensearch",

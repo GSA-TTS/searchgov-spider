@@ -55,6 +55,24 @@ def test_valid_content(request, spider_fixture, sample_request, content_type):
     results = next(spider.parse_item(response), None)
     assert results is not None
     assert results.get("url") == "http://example.com"
+    assert results.get("creator") == f"manual-{spider.name}.py"
+
+
+@pytest.mark.parametrize(
+    ("spider_cls", "expected_creator"),
+    [
+        (DomainSpider, "scheduled-domain_spider.py"),
+        (DomainSpiderJs, "scheduled-domain_spider_js.py"),
+    ],
+)
+def test_scheduled_crawl_creator(monkeypatch, spider_kwargs, sample_request, spider_cls, expected_creator):
+    monkeypatch.setattr(helpers, "get_domain_visits", lambda _: {})
+    spider = spider_cls(**spider_kwargs, started_by="scheduled_spider")
+    response = Response(url="http://example.com", request=sample_request, headers={"content-type": "text/html"})
+
+    item = next(spider.parse_item(response))
+
+    assert item.get("creator") == expected_creator
 
 
 @pytest.mark.parametrize(

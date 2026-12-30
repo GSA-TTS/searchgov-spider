@@ -23,6 +23,12 @@ class SpiderStartedBy(StrEnum):
     SITEMAP_DELTA = "sitemap_delta_spider"
 
 
+def get_crawl_name(spider_name: str, started_by: str | None) -> str:
+    """Return the crawl origin and spider filename used in logs and document metadata."""
+    crawl_type = "scheduled" if started_by == SpiderStartedBy.SCHEDULED.value else "manual"
+    return f"{crawl_type}-{spider_name}.py"
+
+
 # used for the sitemap spider, moved here for readabiliy
 SITEMAP_LOCATIONS: tuple = (
     "sitemap.xml",
