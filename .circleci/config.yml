@@ -3,7 +3,7 @@ version: 2.1
 jobs:
   python-lint-and-test:
     docker:
-      - image: cimg/python:3.12.1@sha256:f0fcca28a92ab27345aef1adb1da1a3a18a7ef2d93dd08802674662eb46ebb2b # should match `.python-version` file
+      - image: cimg/python:3.15.3@sha256:38d547050b6093e141f17658b918639618a5cf9c9131a83e9eccb91aa1ddbd3a # should match `.python-version` file
     steps:
       - checkout
       - run:
